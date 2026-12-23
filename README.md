@@ -135,6 +135,6 @@ iOS와 Claude 앱을 업데이트하세요.
 - Apple과 iOS는 Apple Inc.의, Android는 Google LLC의 상표입니다.
 - 코드는 [MIT 라이선스](LICENSE)입니다. 저작권 표시만 남기면 자유롭게 쓰고, 고치고, 나눌 수 있습니다. 일정과 예상치 자료는 각 출처의 이용 조건을 따릅니다.
 
-<p align="center"><br>마음에 드셨다면 오른쪽 위 ⭐ <b>Star</b>를 눌러 주세요. 다음 역까지 달리는 힘이 됩니다.</p>
+<p align="center"><br>마음에 드셨다면 오른쪽 위 ⭐ <b>Star</b>를 눌러 주세요.</p>
 
 <p align="center">created by <a href="https://github.com/MarcoYou">유건호</a></p>
