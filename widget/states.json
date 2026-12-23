@@ -1,0 +1,51 @@
+[
+ {
+  "name": "CPI 전날(예시)",
+  "hours": 477,
+  "state": {
+   "done": []
+  }
+ },
+ {
+  "name": "발표 직후(예시 숫자)",
+  "hours": 515,
+  "state": {
+   "done": [
+    {
+     "day": "2027-01-13",
+     "out": "2027-01-13T13:30:00Z",
+     "name": "미국 12월 소비자물가(CPI)",
+     "short": "미 CPI",
+     "cc": "US",
+     "kind": "경제지표",
+     "key": false,
+     "label": "CPI",
+     "actual": "9.8%",
+     "expected": "9.9%",
+     "verdict": ""
+    }
+   ]
+  }
+ },
+ {
+  "name": "다음 날 아침(예시 숫자)",
+  "hours": 524,
+  "state": {
+   "done": [
+    {
+     "day": "2027-01-13",
+     "out": "2027-01-13T13:30:00Z",
+     "name": "미국 12월 소비자물가(CPI)",
+     "short": "미 CPI",
+     "cc": "US",
+     "kind": "경제지표",
+     "key": false,
+     "label": "CPI",
+     "actual": "9.8%",
+     "expected": "9.9%",
+     "verdict": ""
+    }
+   ]
+  }
+ }
+]
