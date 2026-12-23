@@ -65,6 +65,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | <img src="images/flags/eu.png" width="30" alt="유럽연합"> | ECB 통화정책회의 | [유럽중앙은행](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) |
 | <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의 | [일본은행](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) |
 | <img src="images/flags/gb.png" width="30" alt="영국"> | 영란은행 금리 결정 | [영란은행](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) |
+| <img src="images/flags/cn.png" width="30" alt="중국"> | 양회, 당대회, 중앙경제공작회의 | [중국 정부망](https://www.gov.cn/yaowen/liebiao/202512/content_7052938.htm), [인민망](https://cpc.people.com.cn/n1/2026/1030/c64094-40824306.html), [신화통신](https://www.news.cn/politics/20261210/9b680b6d894b41ca8417ce2331720095/c.html) |
 | 지&#8288;수 | MSCI, S&P500·나스닥100 변경 | [MSCI](https://www.msci.com/eqb/pressreleases/archive/ir_dates.pdf), [나스닥](https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf) |
 | 행&#8288;사 | G7·G20 정상회의, OPEC+, 선거, CES, MWC, 학회 등 | 각 주최 기관, 언론 보도 |
 
