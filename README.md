@@ -1,12 +1,15 @@
-<h1 align="center">2027 시장 캘린더</h1>
+<p align="center"><img src="images/logo.svg" width="132" alt="주식시장 캘린더 로고"></p>
+
+<h1 align="center">주식시장 캘린더 위젯</h1>
 
 <p align="center">국내외 주식시장 주요 일정을 보여 주는 Claude 위젯</p>
 
 <p align="center">
-  <img alt="iOS 26.4 이상" src="https://img.shields.io/badge/iOS-26.4%2B-2A1B15?style=flat-square">
-  <img alt="Claude Pro, Max, Ultra" src="https://img.shields.io/badge/Claude-Pro%20%C2%B7%20Max%20%C2%B7%20Ultra-DE6A41?style=flat-square">
-  <a href="LICENSE"><img alt="MIT 라이선스" src="https://img.shields.io/badge/license-MIT-2F5560?style=flat-square"></a>
+  <a href="README.md"><img alt="iOS용 보기" src="https://img.shields.io/badge/iOS-DE6A41?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="README.android.md"><img alt="안드로이드용 보기" src="https://img.shields.io/badge/Android-8A7A70?style=for-the-badge&logo=android&logoColor=white"></a>
 </p>
+
+<p align="center"><sub>iOS 26.4 이상 · Claude Pro, Max, Ultra</sub></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/hero-dark.png">
@@ -26,10 +29,10 @@
 https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 아이폰 위젯으로 만들어줘
 ```
 
-위젯이 만들어지면 Claude 앱을 한 번 열고, 홈 화면을 길게 눌러 **편집 → 위젯 추가 → Claude → Widgets**를 넣으세요. **선택**을 눌러 "2027 시장 캘린더"를 고르면 끝입니다.
+위젯이 만들어지면 Claude 앱을 한 번 열고, 홈 화면을 길게 눌러 **편집 → 위젯 추가 → Claude → Widgets**를 넣으세요. **선택**을 눌러 "주식시장 캘린더"를 고르면 끝입니다.
 
 > [!NOTE]
-> iOS 26.4 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999074)이고, 만들 때 사용량이 듭니다. 안드로이드용은 아직 없습니다.
+> iOS 26.4 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999074)이고, 만들 때 사용량이 듭니다. 안드로이드 폰이라면 [안드로이드용](README.android.md)을 보세요.
 
 ## <img src="images/stop.svg" height="20" alt=""> 읽는 법
 
@@ -112,6 +115,7 @@ iOS와 Claude 앱을 업데이트하세요.
 - 일정은 예고 없이 바뀔 수 있습니다. 중요한 날짜는 출처에서 다시 확인하세요.
 - 정보 제공용이며 투자 권유가 아닙니다.
 - Anthropic이 만들거나 보증한 위젯이 아닙니다.
+- Apple과 iOS는 Apple Inc.의, Android는 Google LLC의 상표입니다.
 - [MIT 라이선스](LICENSE)입니다. 저작권 표시만 남기면 자유롭게 쓰고, 고치고, 나눌 수 있습니다.
 
 <details>

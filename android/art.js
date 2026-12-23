@@ -1,0 +1,99 @@
+// The subway map of the market, for Android. The line runs from today to the next event (the big stop) and on to the ones after it.
+// The next stop holds a letter for its country; the later stops are dots inside the line. Day: warm paper. Night: the same map on navy.
+// The river at the foot of the large frame is as high as each month has events.
+// Frames: small, wide, tall, large and flat; w is fixed, h varies, so rows and river are placed from h.
+// Type: heavy sans numerals in the orange or the ink of the map, small labels in a softer brown.
+// The ground runs 40 past the edges; taps are the two arrows of the map.
+const GROUND = "#FBF2E2";
+const CR = "#FFFCF6";
+const LETTER = { US: "미", KR: "한", JP: "일", EU: "유", GB: "영", CN: "중", FR: "프", TW: "대", GLOBAL: "세" };
+const letters = code => (code ? code.split(",").slice(0, 2).map(x => LETTER[x] ?? "세").join("") : "");
+const word = (c, s, x, y, size, color, align = "left", max = 300, weight = 700) => { c.font = `${weight} ${size}px sans-serif`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = color; c.fillText(s, x, y, max); };
+const arrow = (c, x, y, dir = 1) => { c.strokeStyle = T.ink; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x - 3 * dir, y - 6); c.lineTo(x + 3 * dir, y); c.lineTo(x - 3 * dir, y + 6); c.stroke(); };
+const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+const track = (c, p, color, lw, r = 16) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = "butt"; c.lineJoin = "round"; c.beginPath(); c.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) c.arcTo(...p[i], ...p[i + 1], r); c.lineTo(...p.at(-1)); c.stroke(); };
+const lines = (c, s, size, max) => { c.font = `700 ${size}px system-ui`; if (c.measureText(s).width <= max || !s.includes(" ")) return [s]; let b = null; for (let i = 1; i < s.length; i++) if (s[i] === " ") { const l = [s.slice(0, i), s.slice(i + 1)], k = Math.max(...l.map(t => c.measureText(t).width)); if (!b || k <= b.k) b = { k, l }; } return b.l; };
+// an arrow in a thin ring, so that a finger sees a button
+const knob = (c, x, y, dir) => { c.strokeStyle = T.soft; c.lineWidth = 1.7; c.beginPath(); c.arc(x, y, 14, 0, 7); c.stroke(); c.save(); c.translate(x, y); c.scale(0.88, 0.88); arrow(c, 0.6 * dir, 0, dir); c.restore(); };
+const flip = (c, d, x, y, gap) => { if (d.pages > 1) { knob(c, x - gap, y, -1); knob(c, x, y, 1); } };
+const bg = (c, w, h, d) => { T = d.night ? NIGHT : LIGHT; c.fillStyle = T.ground; c.fillRect(-44, -44, w + 88, h + 88); if (T.net) network(c, w, h); };
+// the rest of the night's network, faint, clear of the words
+function network(c, w, h) {
+  [[[-14, 13], [w * 0.3, 13], [w * 0.3 + 30, -17]], [[w * 0.52, -14], [w * 0.52 + 27, 13], [w + 14, 13]], [[w - 7, -10], [w - 7, h + 14]]].forEach(p => track(c, p, T.net, 5, 12));
+  [[w * 0.12, 13], [w - 7, 13]].forEach(p => { disc(c, p[0], p[1], 5, "#33456F"); disc(c, p[0], p[1], 2.5, T.ground); });
+}
+const LIGHT = { ground: GROUND, line: "#DE6A41", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", chip: "#EFDFC6", chipInk: "#6A4F40", net: "", tag: "#2A1B15", tagInk: "#FFF6E9" };
+const NIGHT = { ground: "#101B33", line: "#F07A4F", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C", tag: "#FFF6E9", tagInk: "#101B33" };
+let T = LIGHT;
+const rings = (c, x, y, ...a) => { for (let i = 0; i < a.length; i += 2) disc(c, x, y, a[i], a[i + 1]); };
+// the next stop: the letter of its country in an orange ring, thick on the day itself
+const nextStop = (c, x, y, code, now) => { const s = letters(code), r = now ? 19.5 : 18; rings(c, x, y, r, T.line, now ? 13.6 : 14, CR); if (s) word(c, s, x, y + (s.length > 1 ? 4.6 : 6), s.length > 1 ? 13 : 17, "#2A1B15", "center", 25, 800); else rings(c, x, y, 11, T.line, 7.6, CR); };
+const dotStop = (c, x, y, now) => (now ? rings(c, x, y, 9.6, T.line, 7.2, CR, 4, T.line) : disc(c, x, y, 4.2, CR));
+const todayStop = (c, x, y) => rings(c, x, y, 9, T.net ? T.ground : T.ring, 5.6, CR);
+// the small country tag in the list
+const chip = (c, x, y, code) => { const s = letters(code); if (!s) return; const w = s.length > 1 ? 30 : 20; c.fillStyle = T.tag; c.beginPath(); c.roundRect(x - w / 2, y - 9, w, 18, 5); c.fill(); word(c, s, x, y + 4.7, 13, T.tagInk, "center", w - 3, 800); };
+const MAKER = "created by 유건호";
+// today's stop walks along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the stop
+function today(c, d, y, x0, x1, bend = 0) {
+  const far = Math.min(14, Math.max(1, d.left)), way = (x1 - x0 + bend * 1.414) * (1 - (far - 1) / 13), flat = Math.min(way, x1 - x0), dip = (way - flat) / 1.414, x = x0 + flat + dip, cy = y + dip, goes = d.left > 0;
+  if (goes) todayStop(c, x, cy);
+  if (d.late) word(c, d.late, 17, y + 24, 13, T.date, "left", 60);
+  else if (d.hit) word(c, d.label || "발표됨", 17, y + 24, 13, T.soft, "left", 80);
+  else if (goes) word(c, "오늘", dip > 3 ? x - 13 : Math.max(17, x - 13), dip > 3 ? cy + 13 : y + 24, 13, T.soft, dip > 3 ? "right" : "left", 40);
+}
+const heroInk = d => (d.key || d.hit || d.dday ? T.hot : T.ink);
+const wide_ = (c, t, f) => { c.font = f; return c.measureText(t).width; };
+// the forecast in a small chip: (x, y) is its left edge and middle
+const pill = (c, t, x, y, max, size = 13) => { if (!t) return; const h = size + 4, p = 7; if (wide_(c, t, `700 ${size}px sans-serif`) + 2 * p > max + 2) t = t.replace(/^예상 /, ""); const w = Math.min(max, wide_(c, t, `700 ${size}px sans-serif`) + 2 * p); c.fillStyle = T.chip; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.fill(); word(c, t, x + w / 2, y + size * 0.36, size, T.chipInk, "center", w - 6); };
+// the line under a name: its date and kind, or the date and the forecast
+const metaLine = (c, d, x, y, max, long) => { let m = d.hit ? "" : d.sub ? (long ? d.when : d.span) : long ? [d.when, d.kind].filter(Boolean).join(" · ") : d.when; if (m && d.sub && wide_(c, m, "600 13px sans-serif") + wide_(c, d.sub, "700 13px sans-serif") + 21 > max + 2) m = m.split("~")[0]; if (m) word(c, m, x, y, 13, T.soft, "left", max, 600); const a = m ? Math.min(max, wide_(c, m, "600 13px sans-serif")) + 7 : 0; if (max - a > 34) pill(c, d.sub, x + a, y - 4.7, max - a); };
+// what came out, then the forecast, under the name of a stop
+const result = (c, r, x, y, max) => { const v = r.hit ? Math.min(max, wide_(c, r.value, "800 13px sans-serif")) + 7 : 0; if (r.hit) word(c, r.value, x, y + 4.7, 13, T.hot, "left", max, 800); if (max - v > 40) pill(c, r.note, x + v, y, max - v, 12.5); };
+
+function small(c, w, h, d) {
+  bg(c, w, h, d); const low = h - 162, X = 136, cy = 78 + low * 0.4;
+  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, h + 44]], T.line, 12); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, cy + 6, d.cc, d.dday); if (d.pages > 1) { dotStop(c, X, h - 28, false); knob(c, w - 27, 27, 1); }
+  word(c, d.n, 16, h - 55, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, h - 16, 110);
+}
+function wide(c, w, h, d) {
+  bg(c, w, h, d); const X = 182, last = d.rows[2], foot = last?.note || last?.hit ? 34 : 24, gap = Math.min(40, (h - 68 - foot) / 2), y0 = h - foot - 2 * gap;
+  track(c, [[-44, 34], [X - 18, 34], [X, 52], [X, h + 44]], T.line, 12, 14); today(c, d, 34, 28, 86); nextStop(c, 116, 34, d.cc, d.dday); flip(c, d, w - 34, 34, 54);
+  word(c, d.n, 16, h - 56, 44, heroInk(d), "left", 150, 800); word(c, d.name, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 150); metaLine(c, d, 17, h - 15, 150, 1);
+  d.rows.slice(0, 3).forEach((r, i) => { const y = y0 + i * gap, more = r.hit || (r.note && gap > 34), up = more ? -8 : 0; dotStop(c, X, y, r.now); chip(c, 207, y + up, r.cc); word(c, r.date, 222, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 260, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 16 - 260); if (more) result(c, r, 198, y + 9.5, w - 16 - 198); });
+}
+// small's stop on top, then the line turns back and runs down the later ones
+function tall(c, w, h, d) {
+  bg(c, w, h, d); const X = 136, Y = 190, n = d.rows.length, gap = n > 1 ? Math.min(44, (h - 26 - 222) / (n - 1)) : 0;
+  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y], [26, Y], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); if (d.pages > 1) knob(c, w - 27, 27, 1);
+  word(c, d.n, 16, 112, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, 134, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, 153, 108);
+  d.rows.forEach((r, i) => { const y = 224 + i * gap; dotStop(c, 26, y, r.now); word(c, r.date, 41, y + 5, 13, T.date, "left", 35, 800); word(c, r.short, 79, y + 5, 14, r.key ? T.hot : T.ink, "left", w - 16 - 79); });
+}
+function large(c, w, h, d) {
+  bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 95 - 161) / (n - 1)) : 0;
+  track(c, [[-44, 32], [312, 32], [312, 130], [34, 130], [34, h + 44]], T.line, 12, 26); today(c, d, 32, 28, 278); nextStop(c, 310, 80, d.cc, d.dday); flip(c, d, 278, 107, 54);
+  word(c, d.n, 16, 97, 45, heroInk(d), "left", 108, 800); const l = lines(c, d.name, 16, 161); l.forEach((s, i) => word(c, s, 136, 97 - (l.length < 2 ? 17 : 29) + i * 18, 16, d.key ? T.hot : T.ink, "left", 153)); metaLine(c, d, 17, 117, 176, 1);
+  d.rows.forEach((r, i) => { const y = 161 + i * gap, up = r.note || r.hit ? -6 : 0; dotStop(c, 34, y, r.now); chip(c, 59, y + up, r.cc); word(c, r.date, 75, y + 5 + up, 13.5, T.date, "left", 38, 800); word(c, wide_(c, r.name, "700 14px sans-serif") > 1.08 * (w - 64 - 118) ? r.name.replace(/ \([^)]*\)$/, "") : r.name, 118, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 64 - 118); if (r.note || r.hit) result(c, r, 117, y + 12, 165); word(c, r.dn, w - 17, y + 5, 13, T.soft, "right", 44, 600); });
+}
+function flat(c, w, h, d) {
+  bg(c, w, h, d); track(c, [[-44, 22], [w / 2, 22], [w + 44, 22]], T.line, 10); nextStop(c, 150, 24, d.cc, d.dday); if (d.left > 0) { const x = 26 + 88 * (1 - (Math.min(14, Math.max(1, d.left)) - 1) / 13); todayStop(c, x, 22); }
+  word(c, d.n, 16, 78, 38, heroInk(d), "left", 92, 800); word(c, d.short, 116, 62, 15, d.key ? T.hot : T.ink, "left", 88); metaLine(c, d, 116, 80, 88); if (d.pages > 1) knob(c, w - 34, 62, 1);
+}
+// the river: its height is the number of events of each month
+function river(c, w, y, h, d) {
+  if (!d.months.length) return;
+  const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 26 - (m.n / top) * (h - 44), X = i => x0 + cw * (i + 0.5), P = [[-44, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 44, up(d.months.at(-1)) + 3]];
+  c.beginPath(); c.moveTo(-44, y + h + 44); c.lineTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.lineTo(w + 44, y + h + 44); c.closePath(); c.fillStyle = T.river; c.fill();
+  c.strokeStyle = T.crest; c.lineWidth = 2; c.beginPath(); c.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.stroke();
+  d.months.forEach((m, i) => { word(c, m.n + "건", X(i), up(m) - 6, 12, m.key ? T.date : T.ink, "center", cw - 2); word(c, m.m, X(i), y + h - 17, 12, T.onRiver, "center", cw - 2, 600); });
+  // the maker's imprint, in the water where it is deepest: under the three months whose waves stand highest
+  const deep = d.months.slice(2).map((_, k) => ({ i: k + 1, crest: Math.max(...[k, k + 1, k + 2].map(j => up(d.months[j]))) })).sort((a, b) => a.crest - b.crest || Math.abs(a.i - 2.6) - Math.abs(b.i - 2.6))[0];
+  if (deep && y + h - 28 - deep.crest >= 17) { word(c, MAKER, X(deep.i), Math.max(deep.crest + 14, y + h - (h > 90 ? 44 : 35)), 12, T.onRiver, "center", 3 * cw, 600); }
+}
+
+function places(frame, w, h, d) {
+  if (d.pages < 2) return [];
+  if (frame === "small" || frame === "tall") return [{ name: "next", x: w - 58, y: 10, w: 48, h: 48 }];
+  if (frame === "flat") return [{ name: "next", x: w - 58, y: 38, w: 48, h: 48 }];
+  const [x, y] = frame === "wide" ? [w - 58, 10] : [254, 84];
+  return [{ name: "next", x, y, w: 48, h: 48 }, { name: "prev", x: x - 54, y, w: 48, h: 48 }];
+}
