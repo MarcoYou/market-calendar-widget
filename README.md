@@ -13,6 +13,8 @@
   <img alt="위젯 모음: 작은 크기, 중간 크기, 큰 크기, 아주 큰 크기, 잠금 화면, 낮 테마와 밤 테마. 다음 일정까지 남은 날이 지하철 노선도로 보인다" src="images/hero-light.png">
 </picture>
 
+<p align="center"><sub>날짜는 실제 일정이고, 예상치 3.1%는 표시 방법을 보여 주는 예시입니다.</sub></p>
+
 ## <img src="images/stop.svg" height="20" alt=""> 설치
 
 <picture>
@@ -27,9 +29,9 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 위젯이 만들어지면 Claude 앱을 한 번 열고, 홈 화면을 길게 눌러 **편집 → 위젯 추가 → Claude → Widgets**를 넣으세요. **선택**을 눌러 "2027 시장 캘린더"를 고르면 끝입니다.
 
 > [!NOTE]
-> iOS 26.4 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999074)이고, 만들 때 사용량이 듭니다. 안드로이드는 지원하지 않습니다.
+> iOS 26.4 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999074)이고, 만들 때 사용량이 듭니다. 안드로이드용은 아직 없습니다.
 
-## <img src="images/stop.svg" height="20" alt=""> 노선도 읽는 법
+## <img src="images/stop.svg" height="20" alt=""> 읽는 법
 
 | 표시 | 뜻 |
 |---|---|
@@ -37,12 +39,13 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | **오늘** 역 | 일정이 다가올수록 다음 역에 가까워집니다 |
 | **작은 역** | 그 뒤에 이어지는 일정 |
 | **주황색 이름** | 핵심 일정 |
+| **예상 칩** | 시장 예상치. 발표되면 그 앞에 실제값이 붙습니다 |
 | **물결** | 앞으로 여섯 달의 월별 일정 수 |
 | **화살표** | 다음 일정으로 넘기기 |
 
 낮 테마와 밤 테마는 아침 7시와 저녁 7시에 바뀝니다. 아주 큰 크기는 아이패드나 iOS 27 아이폰에서만 됩니다.
 
-## <img src="images/stop.svg" height="20" alt=""> 들어 있는 일정
+## <img src="images/stop.svg" height="20" alt=""> 지원 일정
 
 2027년 일정 64개입니다. 2026년 12월 23일 기준이며 저절로 갱신되지는 않습니다.
 
@@ -55,7 +58,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의 | 8 | [일본은행](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) |
 | <img src="images/flags/gb.png" width="30" alt="영국"> | 영란은행 금리 결정 | 8 | [영란은행](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) |
 
-## <img src="images/stop.svg" height="20" alt=""> 내 것으로 바꾸기
+## <img src="images/stop.svg" height="20" alt=""> 커스터마이징
 
 위젯을 만든 채팅에서 말하면 Claude가 고칩니다.
 
@@ -69,7 +72,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 
 자동 최신화는 본인 Claude 계정의 예약 작업으로 돌고, 본인 사용량을 씁니다.
 
-## <img src="images/stop.svg" height="20" alt=""> 안 될 때
+## <img src="images/stop.svg" height="20" alt=""> 문제 해결
 
 <details>
 <summary>위젯 목록에 Claude가 없어요</summary>
@@ -103,16 +106,13 @@ iOS와 Claude 앱을 업데이트하세요.
 
 잘못된 날짜나 오류는 [Issues](https://github.com/MarcoYou/market-calendar-widget/issues)에 남겨 주세요.
 
-## <img src="images/stop.svg" height="20" alt=""> 유의 사항
+## <img src="images/stop.svg" height="20" alt=""> 유의 사항 및 라이선스
 
 - 개인 프로젝트이며 소속 회사와 무관합니다.
 - 일정은 예고 없이 바뀔 수 있습니다. 중요한 날짜는 출처에서 다시 확인하세요.
 - 정보 제공용이며 투자 권유가 아닙니다.
 - Anthropic이 만들거나 보증한 위젯이 아닙니다.
-
-## <img src="images/stop.svg" height="20" alt=""> 라이선스
-
-[MIT 라이선스](LICENSE)입니다. 저작권 표시만 남기면 자유롭게 쓰고, 고치고, 나눌 수 있습니다.
+- [MIT 라이선스](LICENSE)입니다. 저작권 표시만 남기면 자유롭게 쓰고, 고치고, 나눌 수 있습니다.
 
 <details>
 <summary><b>English</b></summary>
