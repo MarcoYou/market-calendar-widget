@@ -1,4 +1,4 @@
-<p align="center"><img src="images/logo.svg" width="132" alt="주식시장 캘린더 로고"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg"><img src="images/logo.svg" width="112" alt="주식시장 캘린더 로고"></picture></p>
 
 <h1 align="center">주식시장 캘린더 위젯</h1>
 
