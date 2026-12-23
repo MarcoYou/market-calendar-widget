@@ -47,6 +47,8 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | **물결** | 앞으로 여섯 달의 월별 일정 수 |
 | **화살표** | 다음 일정으로 넘기기 |
 
+<img alt="같은 위젯의 낮 테마와 밤 테마. 낮에는 미색 종이, 밤에는 남색 바탕" src="images/themes.png">
+
 낮 테마와 밤 테마는 아침 7시와 저녁 7시에 바뀝니다. 아주 큰 크기는 아이패드나 iOS 27 아이폰에서만 됩니다.
 
 ## <img src="images/stop.svg" height="20" alt=""> 지원 일정
