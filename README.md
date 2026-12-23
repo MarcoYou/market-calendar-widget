@@ -1,6 +1,6 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg"><img src="images/logo-light.svg" width="112" alt="스탁마켓 캘린더 로고"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg"><img src="images/logo-light.svg" width="112" alt="마켓 캘린더 로고"></picture></p>
 
-<h1 align="center">스탁마켓 캘린더 위젯</h1>
+<h1 align="center">마켓 캘린더 위젯</h1>
 
 <p align="center">국내외 주식시장 주요 일정을 보여 주는 Claude 위젯</p>
 
@@ -29,7 +29,7 @@
 https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 아이폰 위젯으로 만들어줘
 ```
 
-위젯이 만들어지면 Claude 앱을 한 번 열고, 홈 화면을 길게 눌러 **편집 → 위젯 추가 → Claude → Widgets**를 넣으세요. **선택**을 눌러 "스탁마켓 캘린더"를 고르면 끝입니다. 일정 서버 접속을 허용할지 물으면 허용해 주세요.
+위젯이 만들어지면 Claude 앱을 한 번 열고, 홈 화면을 길게 눌러 **편집 → 위젯 추가 → Claude → Widgets**를 넣으세요. **선택**을 눌러 "마켓 캘린더"를 고르면 끝입니다. 일정 서버 접속을 허용할지 물으면 허용해 주세요.
 
 > [!NOTE]
 > iOS 26.4 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999074)이고, 만들 때 사용량이 듭니다. 안드로이드 폰이라면 [안드로이드용](README.android.md)을 보세요.

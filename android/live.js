@@ -1,4 +1,4 @@
-// 스탁마켓 캘린더: 다음 시장 일정과 남은 날(D-n)을 지하철 노선도로. 역에는 그 나라 글자. 낮에는 종이, 밤에는 남색. 일정은 만든이의 일정 서버에서, 내가 더한 일정은 data.json에서 온다.
+// 마켓 캘린더: 다음 시장 일정과 남은 날(D-n)을 지하철 노선도로. 역에는 그 나라 글자. 낮에는 종이, 밤에는 남색. 일정은 만든이의 일정 서버에서, 내가 더한 일정은 data.json에서 온다.
 const FEED = "https://dktiuqhhujhlxampipat.supabase.co/functions/v1/stockmarket-calendar";
 const DAY = 86400000, HOLD = DAY / 2, OLD = 4 * DAY;   // 나흘 넘게 새 목록을 받지 못하면 "갱신 지연"이라고 알린다
 // 목록에서 쓸 수 있는 줄만 고른다
