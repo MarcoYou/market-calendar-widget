@@ -100,11 +100,13 @@ function river(c, w, y, h, d) {
   c.beginPath(); c.moveTo(-14, y + h + 2); c.lineTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.lineTo(w + 14, y + h + 2); c.closePath(); c.fillStyle = T.river; c.fill();
   c.strokeStyle = T.crest; c.lineWidth = 2; c.beginPath(); c.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.stroke();
   d.months.forEach((m, i) => { word(c, m.n + "건", X(i), up(m) - 6, 12, m.key ? T.date : T.ink, "center", cw - 2); word(c, m.m, X(i), y + h - 17, 12, T.onRiver, "center", cw - 2, 600); });
-  // the maker's imprint, in the water where it is deepest: under the three months whose waves stand highest
+  // the maker's imprint, in the water at the right edge, in line with the days left
   const deep = d.months.slice(2).map((_, k) => ({ i: k + 1, crest: Math.max(...[k, k + 1, k + 2].map(j => up(d.months[j]))) })).sort((a, b) => a.crest - b.crest || Math.abs(a.i - 2.6) - Math.abs(b.i - 2.6))[0];
-  if (deep && y + h - 28 - deep.crest >= 17) { word(c, MAKER, X(deep.i), Math.max(deep.crest + 14, y + h - (h > 90 ? 44 : 35)), 11, T.onRiver, "center", 3 * cw, 600); }
+  // when those waves are too low there, under the three months whose waves stand highest
+  const right = Math.max(...d.months.slice(-2).map(up)), at = right <= y + h - 45 ? { crest: right, x: w - 17, side: "right" } : deep && { crest: deep.crest, x: X(deep.i), side: "center" };
+  if (at && y + h - 28 - at.crest >= 17) word(c, MAKER, at.x, Math.max(at.crest + 14, y + h - (h > 90 ? 44 : 35)), 11, T.onRiver, at.side, 3 * cw, 600);
 }
-function headline(c, d, y) { word(c, d.n, 16, y, 46, heroInk(d), "left", 112, 800); const l = lines(c, d.name, 16, 174); l.forEach((s, i) => word(c, s, 138, y - (l.length < 2 ? 17 : 24) + i * 18, 16, d.key ? T.hot : T.ink, "left", 158)); metaLine(c, d, 17, y + 19.5, 190, 12.5, 1); }
+function headline(c, d, y) { word(c, d.n, 16, y, 46, heroInk(d), "left", 112, 800); const l = lines(c, d.name, 16, 174); l.forEach((s, i) => word(c, s, 138, y - (l.length < 2 ? 17 : 24) + i * 18, 16, d.key ? T.hot : T.ink, "left", 148)); metaLine(c, d, 17, y + 19.5, 190, 12.5, 1); }
 
 function places(frame, d) {
   if (frame === "small") return [{ name: "next", x: 12, y: 40, w: 138, h: 110 }];
