@@ -139,18 +139,4 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 - Apple과 iOS는 Apple Inc.의, Android는 Google LLC의 상표입니다.
 - 코드는 [MIT 라이선스](LICENSE)입니다. 저작권 표시만 남기면 자유롭게 쓰고, 고치고, 나눌 수 있습니다. 일정과 예상치 자료는 각 출처의 이용 조건을 따릅니다.
 
-<details>
-<summary><b>English</b></summary>
-
-An Android home screen widget for Claude that shows the days left until the next major market event (central bank meetings, US and Korean data, index changes, summits and more) as a subway map. The dates update by themselves from the author's calendar server. The widget's text is in Korean. It has been checked at every widget size but not yet on a real phone.
-
-To install it, paste this into the Claude app:
-
-```
-Get https://github.com/MarcoYou/market-calendar-widget and make it my Android widget, following INSTALL.md
-```
-
-Requires Android 12 or later and a Claude Pro, Max or Ultra plan. This is a personal project, not affiliated with the author's employer or Anthropic, and not investment advice. MIT License.
-</details>
-
 <p align="center"><br>created by <a href="https://github.com/MarcoYou">유건호</a></p>
