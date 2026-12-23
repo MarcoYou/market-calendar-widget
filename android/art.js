@@ -37,14 +37,24 @@ const raised = (c, x, y, r, f) => { const e = r > 12 ? 1.7 : 1.2; c.save(); if (
 const punched = (c, x, y, r, f) => { disc(c, x, y, r, T.net && f !== CR ? "#050A17" : "#C9B295"); c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); const q = r > 10 ? 0.45 : 1; disc(c, x + r * 0.1 * q, y + r * 0.24 * q, r, f); c.restore(); };
 const nextStop = (c, x, y, code, now) => { const s = letters(code), r = now ? 19.5 : 18; raised(c, x, y, r, T.line); punched(c, x, y, now ? 13.6 : 14, CR); if (s) word(c, s, x, y + (s.length > 1 ? 4.6 : 6), s.length > 1 ? 13 : 17, "#2A1B15", "center", 25, 800); else rings(c, x, y, 11, T.line, 7.6, CR); };
 const dotStop = (c, x, y, now) => (now ? rings(c, x, y, 9.6, T.line, 7.2, CR, 4, T.line) : punched(c, x, y, 4.2, CR));
-const todayStop = (c, x, y) => { raised(c, x, y, 9, T.net ? T.ground : T.ring); punched(c, x, y, 5.6, CR); };
+// today is a train of the same paper that runs along the line: its edge below, a lit upper rim, the stripe in the line's color
+const body = (c, d) => { c.beginPath(); c.moveTo(-10, -8 + d); c.lineTo(5, -8 + d); c.quadraticCurveTo(11.5, -7.4 + d, 12.8, 2 + d); c.quadraticCurveTo(13, 6.4 + d, 9.2, 6.4 + d); c.lineTo(-10, 6.4 + d); c.quadraticCurveTo(-13, 6.4 + d, -13, 3.6 + d); c.lineTo(-13, -5 + d); c.quadraticCurveTo(-13, -8 + d, -10, -8 + d); c.closePath(); };
+const fade = (c, y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+const TRAIN = { day: ["#7A5C4C", "#4A3429", "#2A1B15", "#130A06", "#FFFCF6", "#DFCFB6", "#F08A5E"], night: ["#FFFFFF", "#FFF6E9", "#E9D9C2", "#B49A7C", "#1A2747", "#3B4F80", "#F07A4F"] };
+const todayStop = (c, x, y, tilt) => {
+  const [rim, top, low, edge, glass, shine, stripe] = TRAIN[T.net ? "night" : "day"]; c.save(); c.translate(x, y - 1); if (tilt) c.rotate(Math.PI / 4);
+  c.fillStyle = edge; body(c, 2); c.fill(); c.fillStyle = edge; body(c, 1); c.fill(); c.fillStyle = fade(c, -8, 6.4, top, low); body(c, 0); c.fill();
+  c.save(); body(c, 0); c.clip(); c.strokeStyle = rim; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-13, -8); c.lineTo(5, -8); c.quadraticCurveTo(11.5, -7.4, 12.8, 2); c.stroke(); c.fillStyle = stripe; c.fillRect(-13, 2.7, 26, 1.8); c.restore();
+  c.fillStyle = fade(c, -5, -1.5, shine, glass); [-10.2, -4.6].forEach(p => { c.beginPath(); c.roundRect(p, -4.9, 4.4, 5, 1.1); c.fill(); });
+  c.beginPath(); c.moveTo(1.2, -4.9); c.lineTo(5, -4.9); c.quadraticCurveTo(8.4, -4.2, 9.3, 0.1); c.lineTo(1.2, 0.1); c.closePath(); c.fill(); c.restore();
+};
 // the small country tag in the list
 const chip = (c, x, y, code) => { const s = letters(code); if (!s) return; const w = s.length > 1 ? 30 : 20; c.fillStyle = T.tag; c.beginPath(); c.roundRect(x - w / 2, y - 9, w, 18, 5); c.fill(); word(c, s, x, y + 4.7, 13, T.tagInk, "center", w - 3, 800); };
 const MAKER = "created by 유건호";
 // today's stop walks along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the stop
 function today(c, d, y, x0, x1, bend = 0) {
   const far = Math.min(14, Math.max(1, d.left)), way = (x1 - x0 + bend * 1.414) * (1 - (far - 1) / 13), flat = Math.min(way, x1 - x0), dip = (way - flat) / 1.414, x = x0 + flat + dip, cy = y + dip, goes = d.left > 0;
-  if (goes) todayStop(c, x, cy);
+  if (goes) todayStop(c, x, cy, dip > 3);
   if (d.late) word(c, d.late, 17, y + 24, 13, T.date, "left", 60);
   else if (d.hit) word(c, d.label || "발표됨", 17, y + 24, 13, T.soft, "left", 80);
   else if (goes) word(c, "오늘", dip > 3 ? x - 13 : Math.max(17, x - 13), dip > 3 ? cy + 13 : y + 24, 13, T.soft, dip > 3 ? "right" : "left", 40);
