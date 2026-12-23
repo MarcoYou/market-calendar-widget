@@ -1,3 +1,4 @@
+// 마켓 캘린더 위젯 · Copyright (c) 2026 유건호 (MarcoYou) · MIT License · https://github.com/MarcoYou/market-calendar-widget
 // A subway map on paper: the line runs from today to the next event (the big stop) and on to the ones after it.
 // The next stop holds the flag of its country; the later stops are dots inside the line, with a small flag beside the date.
 // By day it is printed on warm paper, by night the same map glows on navy with the rest of the network faint behind it.

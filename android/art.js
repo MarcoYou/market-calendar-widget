@@ -1,3 +1,4 @@
+// 마켓 캘린더 위젯 · Copyright (c) 2026 유건호 (MarcoYou) · MIT License · https://github.com/MarcoYou/market-calendar-widget
 // The subway map of the market, for Android. The line runs from today to the next event (the big stop) and on to the ones after it.
 // The next stop holds a letter for its country; the later stops are dots inside the line. Day: warm paper. Night: the same map on navy.
 // The river at the foot of the large frame is as high as each month has events.
