@@ -1,4 +1,4 @@
-// 주식시장 캘린더: 다음 시장 일정과 남은 날(D-n)을 지하철 노선도로. 역은 그 나라 국기. 낮에는 종이, 밤에는 남색. 일정은 data.json(피드)에서 온다.
+// 스탁마켓 캘린더: 다음 시장 일정과 남은 날(D-n)을 지하철 노선도로. 역은 그 나라 국기. 낮에는 종이, 밤에는 남색. 일정은 data.json(피드)에서 온다.
 const DAY = 86400000, HOLD = DAY / 2, OLD = 100 * DAY;   // 100일 넘게 일정을 고치지 않으면 "갱신 지연"이라고 알린다
 // "1/26~27"의 끝 날. 날짜가 없는 "1월 중"은 시작일과 같다.
 const endOf = e => { const m = /~(?:(\d+)\/)?(\d+)$/.exec(e.when), s = partsOf(e.d); return m ? Math.max(e.d, dayAt(s.year + (m[1] && +m[1] < s.month ? 1 : 0), m[1] ? +m[1] : s.month, +m[2])) : e.d; };
@@ -82,7 +82,7 @@ widget = {
   lockScreen: {
     circular: ctx => { const v = view(ctx), e = v.list[0]; return VStack({ spacing: 0 }, Text(e ? (e.hit ? "발표" : "다음") : "일정", { font: 13, color: "secondary", lineLimit: 1 }), Text(e ? big(e, v) : "없음", { font: 17, weight: "bold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const v = view(ctx), e = v.list[0];
-      return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(e ? e.short : "주식시장 캘린더", { font: 15, weight: "semibold", lineLimit: 1 }),
+      return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(e ? e.short : "스탁마켓 캘린더", { font: 15, weight: "semibold", lineLimit: 1 }),
         Text(e ? (e.hit ? said(e.hit) : big(e, v) + " · " + span(e)) : "남은 일정 없음", { font: 15, lineLimit: 1 }), e ? Text(e.hit?.expected ? forecast(e.hit.expected) : e.exp ? forecast(e.exp) : e.kind, { font: 15, color: "secondary", lineLimit: 1 }) : null); },
     inline: ctx => { const v = view(ctx), e = v.list[0]; return Text(e ? e.short + " " + big(e, v) : "남은 시장 일정 없음"); },
   },

@@ -1,6 +1,6 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg"><img src="images/logo-light.svg" width="112" alt="주식시장 캘린더 로고"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg"><img src="images/logo-light.svg" width="112" alt="스탁마켓 캘린더 로고"></picture></p>
 
-<h1 align="center">주식시장 캘린더 위젯</h1>
+<h1 align="center">스탁마켓 캘린더 위젯</h1>
 
 <p align="center">국내외 주식시장 주요 일정을 보여 주는 Claude 위젯</p>
 
