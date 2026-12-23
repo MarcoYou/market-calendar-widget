@@ -11,7 +11,7 @@ const letters = code => (code ? code.split(",").slice(0, 2).map(x => LETTER[x] ?
 const word = (c, s, x, y, size, color, align = "left", max = 300, weight = 700) => { c.font = `${weight} ${size}px sans-serif`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = color; c.fillText(s, x, y, max); };
 const arrow = (c, x, y, dir = 1) => { c.strokeStyle = T.ink; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x - 3 * dir, y - 6); c.lineTo(x + 3 * dir, y); c.lineTo(x - 3 * dir, y + 6); c.stroke(); };
 const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-const track = (c, p, color, lw, r = 16) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = "butt"; c.lineJoin = "round"; c.beginPath(); c.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) c.arcTo(...p[i], ...p[i + 1], r); c.lineTo(...p.at(-1)); c.stroke(); };
+const band = (c, p, color, lw, r = 16) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = "butt"; c.lineJoin = "round"; c.beginPath(); c.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) c.arcTo(...p[i], ...p[i + 1], r); c.lineTo(...p.at(-1)); c.stroke(); };
 const lines = (c, s, size, max) => { c.font = `700 ${size}px system-ui`; if (c.measureText(s).width <= max || !s.includes(" ")) return [s]; let b = null; for (let i = 1; i < s.length; i++) if (s[i] === " ") { const l = [s.slice(0, i), s.slice(i + 1)], k = Math.max(...l.map(t => c.measureText(t).width)); if (!b || k <= b.k) b = { k, l }; } return b.l; };
 // an arrow in a thin ring, so that a finger sees a button
 const knob = (c, x, y, dir) => { c.strokeStyle = T.soft; c.lineWidth = 1.7; c.beginPath(); c.arc(x, y, 14, 0, 7); c.stroke(); c.save(); c.translate(x, y); c.scale(0.88, 0.88); arrow(c, 0.6 * dir, 0, dir); c.restore(); };
@@ -22,14 +22,22 @@ function network(c, w, h) {
   [[[-14, 13], [w * 0.3, 13], [w * 0.3 + 30, -17]], [[w * 0.52, -14], [w * 0.52 + 27, 13], [w + 14, 13]], [[w - 7, -10], [w - 7, h + 14]]].forEach(p => track(c, p, T.net, 5, 12));
   [[w * 0.12, 13], [w - 7, 13]].forEach(p => { disc(c, p[0], p[1], 5, "#33456F"); disc(c, p[0], p[1], 2.5, T.ground); });
 }
-const LIGHT = { ground: GROUND, line: "#DE6A41", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", chip: "#EFDFC6", chipInk: "#6A4F40", net: "", tag: "#2A1B15", tagInk: "#FFF6E9" };
-const NIGHT = { ground: "#101B33", line: "#F07A4F", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C", tag: "#FFF6E9", tagInk: "#101B33" };
+const LIGHT = { ground: GROUND, line: "#DE6A41", side: "#A2401F", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", chip: "#EFDFC6", chipInk: "#6A4F40", net: "", tag: "#2A1B15", tagInk: "#FFF6E9" };
+const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C", tag: "#FFF6E9", tagInk: "#101B33" };
 let T = LIGHT;
 const rings = (c, x, y, ...a) => { for (let i = 0; i < a.length; i += 2) disc(c, x, y, a[i], a[i + 1]); };
 // the next stop: the letter of its country in an orange ring, thick on the day itself
-const nextStop = (c, x, y, code, now) => { const s = letters(code), r = now ? 19.5 : 18; rings(c, x, y, r, T.line, now ? 13.6 : 14, CR); if (s) word(c, s, x, y + (s.length > 1 ? 4.6 : 6), s.length > 1 ? 13 : 17, "#2A1B15", "center", 25, 800); else rings(c, x, y, 11, T.line, 7.6, CR); };
-const dotStop = (c, x, y, now) => (now ? rings(c, x, y, 9.6, T.line, 7.2, CR, 4, T.line) : disc(c, x, y, 4.2, CR));
-const todayStop = (c, x, y) => rings(c, x, y, 9, T.net ? T.ground : T.ring, 5.6, CR);
+// the line is cut from thick paper: a soft shadow, its edge to the lower right, then the flat top
+const EDGE = 1.9, soften = (c, blur, y, a) => { c.shadowColor = `rgba(${T.net ? "0,0,0" : "70,32,12"},${a})`; c.shadowBlur = blur; c.shadowOffsetX = 0.8; c.shadowOffsetY = y; };
+const side = f => (f === T.line ? T.side : f === CR ? "#D9C7AC" : f === T.ring && !T.net ? "#0F0805" : "#0A1122");
+const track = (c, p, color, lw, r = 16) => { if (color !== T.line) return band(c, p, color, lw, r); c.save(); c.translate(EDGE * 0.42, EDGE); soften(c, 4, 2, T.net ? 0.5 : 0.26); band(c, p, T.side, lw, r); c.restore(); c.save(); c.translate(EDGE * 0.21, EDGE / 2); band(c, p, T.side, lw, r); c.restore(); band(c, p, color, lw, r); };
+// a round of the same paper, laid on the line
+const raised = (c, x, y, r, f) => { const e = r > 12 ? 1.7 : 1.2; c.save(); if (r > 12) soften(c, 3.5, 1.6, T.net ? 0.55 : 0.32); disc(c, x + e * 0.42, y + e, r, side(f)); c.restore(); disc(c, x + e * 0.2, y + e / 2, r, side(f)); disc(c, x, y, r, f); };
+// a hole punched in it: the upper rim throws a thin shade
+const punched = (c, x, y, r, f) => { disc(c, x, y, r, T.net && f !== CR ? "#050A17" : "#C9B295"); c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); const q = r > 10 ? 0.45 : 1; disc(c, x + r * 0.1 * q, y + r * 0.24 * q, r, f); c.restore(); };
+const nextStop = (c, x, y, code, now) => { const s = letters(code), r = now ? 19.5 : 18; raised(c, x, y, r, T.line); punched(c, x, y, now ? 13.6 : 14, CR); if (s) word(c, s, x, y + (s.length > 1 ? 4.6 : 6), s.length > 1 ? 13 : 17, "#2A1B15", "center", 25, 800); else rings(c, x, y, 11, T.line, 7.6, CR); };
+const dotStop = (c, x, y, now) => (now ? rings(c, x, y, 9.6, T.line, 7.2, CR, 4, T.line) : punched(c, x, y, 4.2, CR));
+const todayStop = (c, x, y) => { raised(c, x, y, 9, T.net ? T.ground : T.ring); punched(c, x, y, 5.6, CR); };
 // the small country tag in the list
 const chip = (c, x, y, code) => { const s = letters(code); if (!s) return; const w = s.length > 1 ? 30 : 20; c.fillStyle = T.tag; c.beginPath(); c.roundRect(x - w / 2, y - 9, w, 18, 5); c.fill(); word(c, s, x, y + 4.7, 13, T.tagInk, "center", w - 3, 800); };
 const MAKER = "created by 유건호";
