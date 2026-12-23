@@ -69,7 +69,8 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | <img src="images/flags/us.png" width="30" alt="미국"> | GDP, 개인소득·지출(PCE), 소매판매, 내구재 주문 | [미국 예산관리국](https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf) |
 | <img src="images/flags/us.png" width="30" alt="미국"> | FOMC | [연방준비제도](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm) |
 | <img src="images/flags/kr.png" width="30" alt="한국"> | 금융통화위원회 | [언론 보도](https://biz.sbs.co.kr/amp/article/20000343023) |
-| <img src="images/flags/kr.png" width="30" alt="한국"> | 수출입동향, 선물·옵션 만기, 코스피200 정기변경 | [산업통상부](https://www.motir.go.kr/kor/article/ATCL3f49a5a8c), 거래소 규정 |
+| <img src="images/flags/kr.png" width="30" alt="한국"> | 수출입동향 | [산업통상부](https://www.motir.go.kr/kor/article/ATCL3f49a5a8c) |
+| <img src="images/flags/kr.png" width="30" alt="한국"> | 선물·옵션 만기, 코스피200 정기변경 | 한국거래소 [선물 안내](https://open.krx.co.kr/contents/OPN/01/01040201/OPN01040201.jsp), [지수 방법론](https://global.krx.co.kr/contents/GLB/02/0205/0205020300/GLB0205020300.jsp) |
 | <img src="images/flags/eu.png" width="30" alt="유럽연합"> | ECB 통화정책회의 | [유럽중앙은행](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) |
 | <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의 | [일본은행](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) |
 | <img src="images/flags/gb.png" width="30" alt="영국"> | 영란은행 금리 결정 | [영란은행](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) |
