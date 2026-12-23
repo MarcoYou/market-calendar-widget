@@ -56,10 +56,10 @@ function small(c, w, h, d) {
   word(c, d.n, 16, h - 55, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, h - 16, 110);
 }
 function wide(c, w, h, d) {
-  bg(c, w, h, d); const X = 182, last = d.rows[2], foot = last?.note || last?.hit ? 34 : 24, gap = Math.min(40, (h - 68 - foot) / 2), y0 = h - foot - 2 * gap;
-  track(c, [[-44, 34], [X - 18, 34], [X, 52], [X, h + 44]], T.line, 12, 14); today(c, d, 34, 28, 86); nextStop(c, 116, 34, d.cc, d.dday); flip(c, d, w - 34, 34, 54);
-  word(c, d.n, 16, h - 56, 44, heroInk(d), "left", 150, 800); word(c, d.name, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 150); metaLine(c, d, 17, h - 15, 150, 1);
-  d.rows.slice(0, 3).forEach((r, i) => { const y = y0 + i * gap, more = r.hit || (r.note && gap > 34), up = more ? -8 : 0; dotStop(c, X, y, r.now); chip(c, 207, y + up, r.cc); word(c, r.date, 222, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 260, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 16 - 260); if (more) result(c, r, 198, y + 9.5, w - 16 - 198); });
+  bg(c, w, h, d); const X = 171, last = d.rows[2], foot = last?.note || last?.hit ? 34 : 24, gap = Math.min(40, (h - 68 - foot) / 2), y0 = h - foot - 2 * gap;
+  track(c, [[-44, 34], [X - 18, 34], [X, 52], [X, h + 44]], T.line, 12, 14); today(c, d, 34, 28, 79); nextStop(c, 110, 34, d.cc, d.dday); flip(c, d, w - 34, 34, 54);
+  word(c, d.n, 16, h - 56, 44, heroInk(d), "left", 145, 800); word(c, d.name, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 145); metaLine(c, d, 17, h - 15, 145, 1);
+  d.rows.slice(0, 3).forEach((r, i) => { const y = y0 + i * gap, more = r.hit || (r.note && gap > 34), up = more ? -8 : 0; dotStop(c, X, y, r.now); chip(c, 195.5, y + up, r.cc); word(c, r.date, 210, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 248, y + 5 + up, wide_(c, r.short, "700 14px sans-serif") > w - 264 ? 13 : 14, r.key ? T.hot : T.ink, "left", w - 264); if (more) result(c, r, 187, y + 9.5, w - 16 - 187); });
 }
 // small's stop on top, then the line turns back and runs down the later ones
 function tall(c, w, h, d) {

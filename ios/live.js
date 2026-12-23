@@ -1,5 +1,9 @@
-// 스탁마켓 캘린더: 다음 시장 일정과 남은 날(D-n)을 지하철 노선도로. 역은 그 나라 국기. 낮에는 종이, 밤에는 남색. 일정은 data.json(피드)에서 온다.
-const DAY = 86400000, HOLD = DAY / 2, OLD = 100 * DAY;   // 100일 넘게 일정을 고치지 않으면 "갱신 지연"이라고 알린다
+// 스탁마켓 캘린더: 다음 시장 일정과 남은 날(D-n)을 지하철 노선도로. 역은 그 나라 국기. 낮에는 종이, 밤에는 남색. 일정은 만든이의 일정 서버에서, 내가 더한 일정은 data.json에서 온다.
+const FEED = "https://dktiuqhhujhlxampipat.supabase.co/functions/v1/stockmarket-calendar";
+const DAY = 86400000, HOLD = DAY / 2, OLD = 4 * DAY;   // 나흘 넘게 새 목록을 받지 못하면 "갱신 지연"이라고 알린다
+// 목록에서 쓸 수 있는 줄만 고른다
+const eventsOf = d => (Array.isArray(d?.events) ? d.events : []).filter(e => e && typeof e.day === "string" && typeof e.name === "string").slice(0, 80)
+  .map(e => ({ day: e.day, when: typeof e.when === "string" ? e.when : "", name: e.name, short: typeof e.short === "string" && e.short ? e.short : e.name, cc: typeof e.cc === "string" ? e.cc : "", kind: typeof e.kind === "string" ? e.kind : "", key: e.key === true, exp: typeof e.exp === "string" ? e.exp : "" }));
 // "1/26~27"의 끝 날. 날짜가 없는 "1월 중"은 시작일과 같다.
 const endOf = e => { const m = /~(?:(\d+)\/)?(\d+)$/.exec(e.when), s = partsOf(e.d); return m ? Math.max(e.d, dayAt(s.year + (m[1] && +m[1] < s.month ? 1 : 0), m[1] ? +m[1] : s.month, +m[2])) : e.d; };
 const view = ctx => {
@@ -17,7 +21,7 @@ const view = ctx => {
 // 낮 테마는 7시부터 19시까지, 그 밖은 밤 테마
 const hourOf = (ms, zone) => +new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(new Date(ms));
 const isNight = ctx => { const h = hourOf(ctx.now, ctx.timeZone); return h < 7 || h >= 19; };
-const dn = (e, v) => (e.d > v.today ? "D-" + (e.d - v.today) : "D-DAY");
+const dn = (e, v) => (/월/.test(e.when ?? "") ? "미정" : e.d > v.today ? "D-" + (e.d - v.today) : "D-DAY");
 const big = (e, v) => (e.hit ? e.hit.actual : dn(e, v));   // 큰 자리: 결과가 나왔으면 실제값
 const md = e => (/월/.test(e.when) ? e.when : partsOf(e.d).month + "/" + partsOf(e.d).n);   // 12/23, 또는 "1월 중"
 const span = e => e.when || md(e);
@@ -37,7 +41,7 @@ const pagesOf = (v, f) => Math.max(1, f === "small" ? v.list.length : Math.ceil(
 const pageOf = (ctx, v) => { const p = ctx.state.pages?.[ctx.family]; return p && p[1] === v.today ? Math.min(p[0], pagesOf(v, ctx.family) - 1) : 0; };
 const turn = (ctx, by) => { const v = view(ctx), n = pagesOf(v, ctx.family); ctx.state.pages = { ...(ctx.state.pages ?? {}), [ctx.family]: [(pageOf(ctx, v) + by + n) % n, v.today] }; };
 
-// 앞으로 6달의 월별 일정 수. data.json에 "months"가 있으면 그 수를, 없으면 목록에서 센 수를 쓴다.
+// 앞으로 6달의 월별 일정 수. 서버가 보낸 수가 있으면 그 수를, 없으면 목록에서 센 수를 쓴다.
 const sixMonths = v => {
   const first = partsOf(v.from), counted = new Map(v.months.map(m => [m.month, m]));
   return Array.from({ length: 6 }, (_, i) => { const p = partsOf(dayAt(first.year, first.month + i, 1)), c = counted.get(p.year + "-" + String(p.month).padStart(2, "0")), mine = v.list.filter(e => partsOf(e.d).year === p.year && partsOf(e.d).month === p.month);
@@ -58,15 +62,24 @@ widget = {
   refreshMinutes: 60,
   leftOut: { small: ["prev"] },
   async load(ctx) {
-    const d = storage.get("data", null);
-    if (!d || typeof d !== "object") return;
-    ctx.state.at = typeof d.at === "string" ? d.at : null;
-    ctx.state.events = (Array.isArray(d.events) ? d.events : []).filter(e => e && typeof e.day === "string" && typeof e.name === "string").slice(0, 80)
-      .map(e => ({ day: e.day, when: typeof e.when === "string" ? e.when : "", name: e.name, short: typeof e.short === "string" && e.short ? e.short : e.name, cc: typeof e.cc === "string" ? e.cc : "", kind: typeof e.kind === "string" ? e.kind : "", key: e.key === true, exp: typeof e.exp === "string" ? e.exp : "" }));
-    ctx.state.months = (Array.isArray(d.months) ? d.months : []).filter(m => m && typeof m.month === "string" && typeof m.n === "number").slice(0, 12).map(m => ({ month: m.month, n: m.n, key: m.key === true }));
-    ctx.state.kinds = (Array.isArray(d.kinds) ? d.kinds : []).filter(k => k && typeof k.kind === "string" && typeof k.n === "number").slice(0, 12).map(k => ({ kind: k.kind, n: k.n }));
-    const str = x => (typeof x === "string" ? x : "");
-    ctx.state.done = (Array.isArray(d.done) ? d.done : []).filter(x => x && typeof x.day === "string" && typeof x.name === "string" && typeof x.actual === "string" && x.actual).slice(0, 10)
+    // 일정 서버(읽기 전용)에서 받는다. 연결이 안 되면 지난번에 받은 목록을 쓴다
+    let d = null, fault = null;
+    try {
+      const r = await fetch(FEED);
+      if (!r.ok) throw new Error("일정 서버 응답 " + r.status);
+      d = await r.json();
+      if (!d || !Array.isArray(d.events) || !d.events.length) throw new Error("일정 서버 형식");
+      storage.set("last", d);
+    } catch (e) { fault = e; d = storage.get("last", null); }
+    // data.json은 내가 따로 넣은 일정. 날짜와 이름이 서버 일정과 같으면 내 것이 이긴다
+    const mine = storage.get("data", null), own = eventsOf(mine), id = e => e.day + e.name, had = new Set(eventsOf(d).map(id)), taken = new Set(own.map(id));
+    if (!d && !own.length) throw fault;
+    const str = x => (typeof x === "string" ? x : ""), list = x => (Array.isArray(x) ? x : []);
+    ctx.state.at = str(d?.at) || str(mine?.at) || null;
+    ctx.state.events = [...own, ...eventsOf(d).filter(e => !taken.has(id(e)))].slice(0, 100);
+    ctx.state.months = list(d?.months).filter(m => m && typeof m.month === "string" && typeof m.n === "number").slice(0, 12).map(m => { const more = own.filter(e => !had.has(id(e)) && e.day.startsWith(m.month)); return { month: m.month, n: m.n + more.length, key: m.key === true || more.some(e => e.key) }; });
+    const done = [...list(mine?.done), ...list(d?.done)].filter(x => x && typeof x.day === "string" && typeof x.name === "string" && typeof x.actual === "string" && x.actual);
+    ctx.state.done = done.filter((x, i) => done.findIndex(y => id(y) === id(x)) === i).slice(0, 10)
       .map(x => ({ day: x.day, out: str(x.out), when: "", name: x.name, short: str(x.short) || x.name, cc: str(x.cc), kind: str(x.kind), key: x.key === true, label: str(x.label), actual: x.actual, expected: str(x.expected), verdict: str(x.verdict) }));
     ctx.state.got = true;
   },

@@ -29,7 +29,7 @@
 https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 안드로이드 위젯으로 만들어줘
 ```
 
-위젯이 만들어지면 채팅에 뜬 위젯 카드에서 **허용**이 보이면 누르고, 크기를 고른 뒤 **홈 화면에 추가**를 누르세요. 홈 화면을 길게 눌러 **위젯 → Claude**에서 넣을 수도 있습니다.
+위젯이 만들어지면 채팅에 뜬 위젯 카드에서 **허용**이 보이면 누르고, 크기를 고른 뒤 **홈 화면에 추가**를 누르세요. 홈 화면을 길게 눌러 **위젯 → Claude**에서 넣을 수도 있습니다. 허용을 눌러야 일정 서버에서 일정을 받아 옵니다.
 
 > [!NOTE]
 > 안드로이드 12 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999073)이고, 만들 때 사용량이 듭니다. 아이폰이라면 [iOS용](README.md)을 보세요.
@@ -45,8 +45,9 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | **미 · 한 · 일 · 유 · 영** | 미국, 한국, 일본, 유럽, 영국 일정 |
 | **오늘** 역 | 일정이 다가올수록 다음 역에 가까워집니다 |
 | **작은 역** | 그 뒤에 이어지는 일정 |
-| **주황색 이름** | 핵심 일정 |
-| **예상 칩** | 시장 예상치. 발표되면 그 앞에 실제값이 붙습니다 |
+| **주황색 이름** | 핵심 일정 (FOMC, 금융통화위원회) |
+| **미정** | 날짜가 아직 발표되지 않은 일정 |
+| **예상 칩** | 예상치. 발표되면 그 앞에 실제값이 붙습니다 |
 | **물결** | 앞으로 여섯 달의 월별 일정 수 |
 | **화살표** | 다음 일정으로 넘기기 |
 
@@ -54,16 +55,24 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 
 ## <img src="images/stop.svg" height="20" alt=""> 지원 일정
 
-2027년 일정 64개입니다. 2026년 12월 23일 기준이며 저절로 갱신되지는 않습니다.
+2027년 국내외 시장 일정 200여 개입니다. 일정 서버에서 한 시간마다 받아 오므로 **새 일정과 바뀐 날짜가 저절로 반영됩니다.**
 
-| | 일정 | 개수 | 출처 |
-|:-:|---|--:|---|
-| <img src="images/flags/us.png" width="30" alt="미국"> | 고용보고서, 소비자물가(CPI) | 24 | [미국 노동통계국](https://www.bls.gov/schedule/2027/home.htm) |
-| <img src="images/flags/us.png" width="30" alt="미국"> | FOMC | 8 | [연방준비제도](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm) |
-| <img src="images/flags/kr.png" width="30" alt="한국"> | 금융통화위원회 | 8 | [언론 보도](https://biz.sbs.co.kr/amp/article/20000343023) |
-| <img src="images/flags/eu.png" width="30" alt="유럽연합"> | ECB 통화정책회의 | 8 | [유럽중앙은행](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) |
-| <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의 | 8 | [일본은행](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) |
-| <img src="images/flags/gb.png" width="30" alt="영국"> | 영란은행 금리 결정 | 8 | [영란은행](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) |
+| | 일정 | 출처 |
+|:-:|---|---|
+| <img src="images/flags/us.png" width="30" alt="미국"> | 고용보고서, 소비자물가(CPI), 생산자물가(PPI), JOLTS | [미국 노동통계국](https://www.bls.gov/schedule/2027/home.htm) |
+| <img src="images/flags/us.png" width="30" alt="미국"> | GDP, 개인소득·지출(PCE), 소매판매, 내구재 주문 | [미국 예산관리국](https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf) |
+| <img src="images/flags/us.png" width="30" alt="미국"> | FOMC | [연방준비제도](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm) |
+| <img src="images/flags/kr.png" width="30" alt="한국"> | 금융통화위원회 | [언론 보도](https://biz.sbs.co.kr/amp/article/20000343023) |
+| <img src="images/flags/kr.png" width="30" alt="한국"> | 수출입동향, 선물·옵션 만기, 코스피200 정기변경 | [산업통상부](https://www.motir.go.kr/kor/article/ATCL3f49a5a8c), 거래소 규정 |
+| <img src="images/flags/eu.png" width="30" alt="유럽연합"> | ECB 통화정책회의 | [유럽중앙은행](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) |
+| <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의 | [일본은행](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) |
+| <img src="images/flags/gb.png" width="30" alt="영국"> | 영란은행 금리 결정 | [영란은행](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) |
+| 지수 | MSCI, S&P500·나스닥100, 러셀 변경 | [MSCI](https://www.msci.com/eqb/pressreleases/archive/ir_dates.pdf), [나스닥](https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf), [FTSE 러셀](https://www.lseg.com/en/ftse-russell/russell-reconstitution) |
+| 행사 | G7·G20 정상회의, OPEC+, 선거, CES, MWC, 학회 등 | 각 주최 기관, 언론 보도 |
+
+날짜가 아직 발표되지 않은 일정은 지난 개최 시기를 근거로 "6월 중"처럼 달만 쓰고, D-숫자 대신 **미정**으로 표시합니다.
+
+예상치는 미국 물가(CPI, PCE)와 GDP에만 나옵니다. 증권사 설문이 아니라 [클리블랜드 연은](https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting)과 [애틀랜타 연은](https://www.atlantafed.org/cqer/research/gdpnow)이 모형으로 계산한 추정치입니다.
 
 ## <img src="images/stop.svg" height="20" alt=""> 커스터마이징
 
@@ -71,13 +80,11 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 
 | 하고 싶은 것 | 이렇게 말하세요 |
 |---|---|
-| 일정 추가 | "3월 20일에 우리 회사 주총 넣어줘" |
-| 예상치 표시 | "이번 CPI 예상치 3.1%로 표시해줘" |
-| 일정 최신화 | "공식 사이트 확인해서 일정 업데이트해줘" |
-| 자동 최신화 | "매주 월요일마다 자동으로 업데이트해줘" |
+| 내 일정 추가 | "3월 20일에 우리 회사 주총 넣어줘" |
+| 예상치 직접 넣기 | "이번 CPI 예상치 3.1%로 표시해줘" |
 | 디자인 변경 | "노선 색을 파란색으로 바꿔줘" |
 
-자동 최신화는 본인 Claude 계정의 예약 작업으로 돌고, 본인 사용량을 씁니다.
+내가 넣은 일정은 내 위젯에만 보이고, 서버 일정과 함께 표시됩니다.
 
 ## <img src="images/stop.svg" height="20" alt=""> 문제 해결
 
@@ -96,7 +103,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 <details>
 <summary>"갱신 지연"이 떠요</summary>
 
-일정을 100일 넘게 고치지 않았다는 뜻입니다. "일정 업데이트해줘"라고 말하세요.
+나흘 넘게 일정 서버에서 새 목록을 받지 못했다는 뜻입니다. 인터넷 연결을 확인하고 Claude 앱을 한 번 열어 주세요. 계속되면 [Issues](https://github.com/MarcoYou/market-calendar-widget/issues)에 알려 주세요.
 </details>
 
 <details>
@@ -118,14 +125,16 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 - 개인 프로젝트이며 소속 회사와 무관합니다.
 - 일정은 예고 없이 바뀔 수 있습니다. 중요한 날짜는 출처에서 다시 확인하세요.
 - 정보 제공용이며 투자 권유가 아닙니다.
+- 위젯은 일정을 받으려고 제작자의 일정 서버에 접속합니다. 사용자가 넣은 일정이나 개인 정보는 보내지 않으며, 일반 웹사이트처럼 접속 기록은 남을 수 있습니다.
+- 일정 서버는 무료로 운영하며, 예고 없이 바뀌거나 멈출 수 있습니다.
 - Anthropic이 만들거나 보증한 위젯이 아닙니다.
 - Apple과 iOS는 Apple Inc.의, Android는 Google LLC의 상표입니다.
-- [MIT 라이선스](LICENSE)입니다. 저작권 표시만 남기면 자유롭게 쓰고, 고치고, 나눌 수 있습니다.
+- 코드는 [MIT 라이선스](LICENSE)입니다. 저작권 표시만 남기면 자유롭게 쓰고, 고치고, 나눌 수 있습니다. 일정과 예상치 자료는 각 출처의 이용 조건을 따릅니다.
 
 <details>
 <summary><b>English</b></summary>
 
-An Android home screen widget for Claude that shows the days left until the next major market event (FOMC, ECB, BOJ, BoE, Bank of Korea, US CPI and jobs) as a subway map. The widget's text is in Korean. It has been checked at every widget size but not yet on a real phone.
+An Android home screen widget for Claude that shows the days left until the next major market event (central bank meetings, US and Korean data, index changes, summits and more) as a subway map. The dates update by themselves from the author's calendar server. The widget's text is in Korean. It has been checked at every widget size but not yet on a real phone.
 
 To install it, paste this into the Claude app:
 
