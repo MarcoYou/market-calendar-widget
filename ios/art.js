@@ -62,14 +62,15 @@ function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [94, 34], [132
   word(c, d.n, 16, 106, 43, heroInk(d), "left", 93, 800); word(c, d.short, 17, 128, 15, d.key ? T.hot : T.ink, "left", 100); metaLine(c, d, 17, 147, 105, 12); }
 function medium(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [168, 34], [186, 52], [186, 180]], T.line, 12, 14); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
   word(c, d.n, 16, 106, 46, heroInk(d), "left", 150, 800); word(c, d.name, 17, 128, 15, d.key ? T.hot : T.ink, "left", 152); const m = meta(d, 1), full = d.sub && m && wide(c, m, "600 12px system-ui") + 17 + wide(c, d.sub, "700 12px system-ui") > 154, at = 25 + wide(c, d.name, "700 15px system-ui"); if (full && at + 45 < 172) word(c, m, at, 128, 12, T.soft, "left", 172 - at, 600); metaLine(c, full ? { ...d, hit: true } : d, 17, 147, 150, 12, 1);
-  d.rows.slice(0, 3).forEach((r, i) => { const y = 66 + i * 33; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); flip(c, d, w - 34, 34); }
+  d.rows.slice(0, 3).forEach((r, i) => { const y = 66 + i * 33; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); flip(c, d, w - 40, 34, 68); }
 function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [314, 32], [314, 130], [34, 130], [34, 620]], T.line, 12, 26); today(c, d, 32, 30, 280); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, 2); headline(c, d, 97); flip(c, d, 280, 108); stops(c, w, d, 34, pitch > 34 ? 163 : 161, pitch, n); }
 function large(c, w, h, d) { bg(c, w, h, d); river(c, w, 280, 78, d); sheet(c, w, d, 4, 34); }
 function tall(c, w, h, d) { bg(c, w, h, d); river(c, w, 446, 108, d); sheet(c, w, d, 8, 37); }
 
 const word = (c, s, x, y, size, color, align = "left", max = 300, weight = 700) => { c.font = `${weight} ${size}px system-ui`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = color; c.fillText(s, x, y, max); };
 const arrow = (c, x, y, dir = 1) => { c.strokeStyle = T.ink; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x - 3 * dir, y - 6); c.lineTo(x + 3 * dir, y); c.lineTo(x - 3 * dir, y + 6); c.stroke(); };
-const flip = (c, d, x, y) => { if (d.rows.length) { arrow(c, x - 56, y, -1); arrow(c, x, y, 1); } };
+// 몇 번째 쪽인지: 첫 쪽은 옅게, 넘기면 주황
+const flip = (c, d, x, y, gap = 62) => { if (d.rows.length) { arrow(c, x - gap, y, -1); arrow(c, x, y, 1); if (d.pg) word(c, d.pg.join("/"), x - gap / 2, y + 4.8, 13, d.pg[0] > 1 ? T.hot : T.soft, "center", 42); } };
 const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 const band = (c, p, color, lw, r = 16) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = "butt"; c.lineJoin = "round"; c.beginPath(); c.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) c.arcTo(...p[i], ...p[i + 1], r); c.lineTo(...p.at(-1)); c.stroke(); };
 // the line is cut from thick paper: a soft shadow, its edge to the lower right, then the flat top
@@ -119,10 +120,10 @@ function river(c, w, y, h, d) {
   const right = Math.max(...d.months.slice(-2).map(up)), at = right <= y + h - 45 ? { crest: right, x: w - 17, side: "right" } : deep && { crest: deep.crest, x: X(deep.i), side: "center" };
   if (at && y + h - 28 - at.crest >= 17) word(c, MAKER, at.x, Math.max(at.crest + 14, y + h - (h > 90 ? 44 : 35)), 11, T.onRiver, at.side, 3 * cw, 600);
 }
-function headline(c, d, y) { word(c, d.n, 16, y, 46, heroInk(d), "left", 112, 800); const l = lines(c, d.name, 16, 174); l.forEach((s, i) => word(c, s, 138, y - (l.length < 2 ? 17 : 24) + i * 18, 16, d.key ? T.hot : T.ink, "left", 148)); metaLine(c, d, 17, y + 19.5, 190, 12.5, 1); }
+function headline(c, d, y) { word(c, d.n, 16, y, 46, heroInk(d), "left", 112, 800); const l = lines(c, d.name, 16, 174); l.forEach((s, i) => word(c, s, 138, y - (l.length < 2 ? 17 : 24) + i * 18, 16, d.key ? T.hot : T.ink, "left", 148)); metaLine(c, d, 17, y + 19.5, 164, 12.5, 1); }
 
 function places(frame, d) {
   if (frame === "small") return [{ name: "next", x: 12, y: 40, w: 138, h: 110 }];
-  const x = frame === "medium" ? [230, 286] : [202, 258], y = frame === "medium" ? 12 : 86;
+  const x = frame === "medium" ? [204, 287] : [186, 268], y = frame === "medium" ? 12 : 86;
   return [{ name: "prev", x: x[0], y, w: 44, h: 44 }, { name: "next", x: x[1], y, w: 44, h: 44 }];
 }

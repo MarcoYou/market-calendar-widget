@@ -56,9 +56,9 @@ const boardOf = ctx => {
   const e = v.list[f.per ? 0 : page], late = v.old ? "갱신 지연" : "", night = f.snug && isNight(ctx), none = ctx.state.got ? "남은 일정 없음" : "일정 준비 중";
   if (!e) return { d: { ...EMPTY, night, late, name: none, short: none, pages: 1 }, f, page: 0, v };
   const h = heroOf(e, v);
-  return { d: { ...h, label: h.label ?? "", night, late, pages, rows: rows.slice(page * f.per, page * f.per + f.per), months: f.name === "large" ? sixMonths(v) : [] }, f, page, v };
+  return { d: { ...h, label: h.label ?? "", night, late, pages, page, rows: rows.slice(page * f.per, page * f.per + f.per), months: f.name === "large" ? sixMonths(v) : [] }, f, page, v };
 };
-const spoken = d => ["시장 일정", d.late, d.name, d.hit ? "발표 " + d.n : d.n, d.when, d.sub, ...d.rows.map(r => [r.date, r.short, r.dn, r.value, r.note].filter(Boolean).join(" ")), ...d.months.map(m => m.m + " " + m.n + "건")].filter(Boolean).join(", ").slice(0, 295);
+const spoken = d => ["시장 일정", d.late, d.name, d.hit ? "발표 " + d.n : d.n, d.when, d.sub, ...d.rows.map(r => [r.date, r.short, r.dn, r.value, r.note].filter(Boolean).join(" ")), d.pages > 1 && d.rows.length ? d.page + 1 + "/" + d.pages + "쪽" : "", ...d.months.map(m => m.m + " " + m.n + "건")].filter(Boolean).join(", ").slice(0, 295);
 const turn = (ctx, a, by) => { ctx.state.pages = { ...(ctx.state.pages ?? {}), [a.f]: [(a.page + by + a.pages) % a.pages, a.day] }; };
 
 widget = {

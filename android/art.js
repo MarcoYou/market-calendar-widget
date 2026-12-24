@@ -16,7 +16,9 @@ const band = (c, p, color, lw, r = 16) => { c.strokeStyle = color; c.lineWidth =
 const lines = (c, s, size, max) => { c.font = `700 ${size}px system-ui`; if (c.measureText(s).width <= max || !s.includes(" ")) return [s]; let b = null; for (let i = 1; i < s.length; i++) if (s[i] === " ") { const l = [s.slice(0, i), s.slice(i + 1)], k = Math.max(...l.map(t => c.measureText(t).width)); if (!b || k <= b.k) b = { k, l }; } return b.l; };
 // an arrow in a thin ring, so that a finger sees a button
 const knob = (c, x, y, dir) => { c.strokeStyle = T.soft; c.lineWidth = 1.7; c.beginPath(); c.arc(x, y, 14, 0, 7); c.stroke(); c.save(); c.translate(x, y); c.scale(0.88, 0.88); arrow(c, 0.6 * dir, 0, dir); c.restore(); };
-const flip = (c, d, x, y, gap) => { if (d.pages > 1) { knob(c, x - gap, y, -1); knob(c, x, y, 1); } };
+// which page this is: soft on the first, orange once turned
+const count = (c, d, x, y) => word(c, d.page + 1 + "/" + d.pages, x, y + 4.4, 12.5, d.page ? T.hot : T.soft, "center", 38);
+const flip = (c, d, x, y, gap) => { if (d.pages > 1) { knob(c, x - gap, y, -1); knob(c, x, y, 1); count(c, d, x - gap / 2, y); } };
 const bg = (c, w, h, d) => { T = d.night ? NIGHT : LIGHT; c.fillStyle = T.ground; c.fillRect(-44, -44, w + 88, h + 88); if (T.net) network(c, w, h); };
 // the rest of the night's network, faint, clear of the words
 function network(c, w, h) {
@@ -78,20 +80,20 @@ function small(c, w, h, d) {
 }
 function wide(c, w, h, d) {
   bg(c, w, h, d); const X = 171, last = d.rows[2], foot = last?.note || last?.hit ? 34 : 24, gap = Math.min(40, (h - 68 - foot) / 2), y0 = h - foot - 2 * gap;
-  track(c, [[-44, 34], [X - 18, 34], [X, 52], [X, h + 44]], T.line, 12, 14); today(c, d, 34, 28, 79); nextStop(c, 110, 34, d.cc, d.dday); pullIn(c, d, 110, 34); flip(c, d, w - 34, 34, 54);
+  track(c, [[-44, 34], [X - 18, 34], [X, 52], [X, h + 44]], T.line, 12, 14); today(c, d, 34, 28, 79); nextStop(c, 110, 34, d.cc, d.dday); pullIn(c, d, 110, 34); flip(c, d, w - 34, 34, 70);
   word(c, d.n, 16, h - 56, 44, heroInk(d), "left", 145, 800); word(c, d.name, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 145); metaLine(c, d, 17, h - 15, 145, 1);
   d.rows.slice(0, 3).forEach((r, i) => { const y = y0 + i * gap, more = r.hit || (r.note && gap > 34), up = more ? -8 : 0; dotStop(c, X, y, r.now); chip(c, 195.5, y + up, r.cc); word(c, r.date, 210, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 248, y + 5 + up, wide_(c, r.short, "700 14px sans-serif") > w - 264 ? 13 : 14, r.key ? T.hot : T.ink, "left", w - 264); if (more) result(c, r, 187, y + 9.5, w - 16 - 187); });
 }
 // small's stop on top, then the line turns back and runs down the later ones
 function tall(c, w, h, d) {
   bg(c, w, h, d); const X = 136, Y = 190, n = d.rows.length, gap = n > 1 ? Math.min(44, (h - 26 - 222) / (n - 1)) : 0;
-  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y], [26, Y], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, 1); if (d.pages > 1) knob(c, w - 27, 27, 1);
+  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y], [26, Y], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, 1); if (d.pages > 1) { knob(c, w - 27, 27, 1); count(c, d, w - 32, 205); }
   word(c, d.n, 16, 112, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, 134, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, 153, 108);
   d.rows.forEach((r, i) => { const y = 224 + i * gap; dotStop(c, 26, y, r.now); word(c, r.date, 41, y + 5, 13, T.date, "left", 35, 800); word(c, r.short, 79, y + 5, 14, r.key ? T.hot : T.ink, "left", w - 16 - 79); });
 }
 function large(c, w, h, d) {
   bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 95 - 161) / (n - 1)) : 0;
-  track(c, [[-44, 32], [312, 32], [312, 130], [34, 130], [34, h + 44]], T.line, 12, 26); today(c, d, 32, 28, 278); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, 2); flip(c, d, 278, 107, 54);
+  track(c, [[-44, 32], [312, 32], [312, 130], [34, 130], [34, h + 44]], T.line, 12, 26); today(c, d, 32, 28, 278); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, 2); flip(c, d, 278, 107, 70);
   word(c, d.n, 16, 97, 45, heroInk(d), "left", 108, 800); const l = lines(c, d.name, 16, 161); l.forEach((s, i) => word(c, s, 136, 97 - (l.length < 2 ? 17 : 29) + i * 18, 16, d.key ? T.hot : T.ink, "left", 147)); metaLine(c, d, 17, 117, 176, 1);
   d.rows.forEach((r, i) => { const y = 161 + i * gap, up = r.note || r.hit ? -6 : 0; dotStop(c, 34, y, r.now); chip(c, 59, y + up, r.cc); word(c, r.date, 75, y + 5 + up, 13.5, T.date, "left", 38, 800); word(c, wide_(c, r.name, "700 14px sans-serif") > 1.08 * (w - 64 - 118) ? r.name.replace(/ \([^)]*\)$/, "") : r.name, 118, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 64 - 118); if (r.note || r.hit) result(c, r, 117, y + 12, 165); word(c, r.dn, w - 17, y + 5, 13, T.soft, "right", 44, 600); });
 }
@@ -118,5 +120,5 @@ function places(frame, w, h, d) {
   if (frame === "small" || frame === "tall") return [{ name: "next", x: w - 58, y: 10, w: 48, h: 48 }];
   if (frame === "flat") return [{ name: "next", x: w - 58, y: 38, w: 48, h: 48 }];
   const [x, y] = frame === "wide" ? [w - 58, 10] : [254, 84];
-  return [{ name: "next", x, y, w: 48, h: 48 }, { name: "prev", x: x - 54, y, w: 48, h: 48 }];
+  return [{ name: "next", x, y, w: 48, h: 48 }, { name: "prev", x: x - 70, y, w: 48, h: 48 }];
 }

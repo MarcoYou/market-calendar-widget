@@ -52,7 +52,7 @@ const boardOf = ctx => {
   const v = view(ctx), f = ctx.family, page = pageOf(ctx, v), e = v.list[f === "small" ? page : 0], late = v.old ? "갱신 지연" : "";
   if (!e) return { night: isNight(ctx), n: "—", left: 0, span: "", cc: "", sub: "", name: ctx.state.got ? "남은 일정 없음" : "일정 준비 중", short: ctx.state.got ? "남은 일정 없음" : "일정 준비 중", when: "", kind: "", key: false, title: late || "시장 일정", rows: [], months: [], kinds: [] };
   const rows = rowsOf(v), per = PER[f] ?? 4;
-  return { night: isNight(ctx), ...heroOf(e, v), title: late || (f === "small" && page ? "이후 일정" : "다음 일정"),
+  return { night: isNight(ctx), ...heroOf(e, v), title: late || (f === "small" && page ? "이후 일정" : "다음 일정"), pg: f !== "small" && pagesOf(v, f) > 1 ? [page + 1, pagesOf(v, f)] : null,
     rows: f === "small" ? (v.list.length > 1 ? [v.list[(page + 1) % v.list.length]].map(n => ({ cc: n.cc, now: n.d <= v.today })) : []) : rows.slice(page * per, page * per + per), months: sixMonths(v), kinds: [...v.kinds].sort((a, b) => b.n - a.n).slice(0, 6) };
 };
 
