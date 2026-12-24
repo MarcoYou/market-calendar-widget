@@ -38,7 +38,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 <br><br>
 <img src="images/guide/ios-4.jpg" width="32%" alt="4. 제목이 위젯인 화면까지 왼쪽으로 밀고, 위젯 추가를 누른다">
 <img src="images/guide/ios-5.jpg" width="32%" alt="5. 마켓 캘린더가 안 보이면 위젯을 길게 눌러 위젯 편집을 누른다">
-<img src="images/guide/ios-6.jpg" width="32%" alt="6. 위젯 이름을 눌러 목록에서 마켓 캘린더를 고른다">
+<img src="images/guide/ios-6.jpg" width="32%" alt="6. 위젯 이름을 눌러 목록에서 마켓 캘린더 by 유건호를 고른다">
 </p>
 
 1번의 붓 모양 버튼은 iOS 버전에 따라 **편집**이라고 적혀 있기도 합니다. 4번까지 하고 마켓 캘린더가 바로 보이면 **5번과 6번은 건너뛰세요.**
