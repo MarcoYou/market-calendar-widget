@@ -26,7 +26,7 @@
 </picture>
 
 ```
-https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 안드로이드 위젯으로 만들어줘
+https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 안드로이드 위젯으로 만들고, 홈 화면에 놓는 순서도 보여줘
 ```
 
 위젯이 만들어지면 폰의 Claude 앱에서 그 채팅을 열고 이 순서로 놓으세요.

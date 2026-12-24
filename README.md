@@ -26,10 +26,10 @@
 </picture>
 
 ```
-https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 아이폰 위젯으로 만들어줘
+https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 아이폰 위젯으로 만들고, 홈 화면에 놓는 순서도 사진으로 보여줘
 ```
 
-위젯이 만들어지면 아이폰의 Claude 앱에서 그 채팅을 열고, 위젯 카드에 **검토**나 **허용**이 보이면 누르세요. 일정 서버에서 일정을 받아 오는 데 필요합니다. 그다음 홈 화면에 이 순서로 놓으면 됩니다. 사진을 누르면 크게 보입니다.
+위젯이 만들어지면 아이폰의 Claude 앱에서 그 채팅을 열고, 위젯 카드에 **검토**나 **허용**이 보이면 누르세요. 일정 서버에서 일정을 받아 오는 데 필요합니다. 그다음 홈 화면에 이 순서로 놓으면 됩니다. 같은 사진과 설명을 Claude가 채팅에서도 보여 줍니다.
 
 <p align="center">
 <img src="images/guide/ios-1.jpg" width="32%" alt="1. 홈 화면 빈 곳을 길게 누르고, 왼쪽 위 붓 모양 버튼을 누른다">
