@@ -107,13 +107,13 @@ function stops(c, w, d, x, y, pitch, n) {
     if (r.note || r.hit) result(c, r, x + 83, cy + (pitch > 34 ? 12.5 : 12), 175);
     word(c, r.dn, w - 17, cy + 5, 13, T.soft, "right", 44, 600); });
 }
-// the river: its height is the number of events of each month
+// the river: the higher the water, the more events in that month. No numbers: they read as an indicator's value
 function river(c, w, y, h, d) {
   if (!d.months.length) return;
   const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 26 - (m.n / top) * (h - 44), X = i => x0 + cw * (i + 0.5), P = [[-14, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 14, up(d.months.at(-1)) + 3]];
   c.beginPath(); c.moveTo(-14, y + h + 2); c.lineTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.lineTo(w + 14, y + h + 2); c.closePath(); c.fillStyle = T.river; c.fill();
   c.strokeStyle = T.crest; c.lineWidth = 2; c.beginPath(); c.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.stroke();
-  d.months.forEach((m, i) => { word(c, m.n + "건", X(i), up(m) - 6, 12, m.key ? T.date : T.ink, "center", cw - 2); word(c, m.m, X(i), y + h - 17, 12, T.onRiver, "center", cw - 2, 600); });
+  d.months.forEach((m, i) => { word(c, m.m, X(i), y + h - 17, 12, T.onRiver, "center", cw - 2, 600); });
   // the maker's imprint, in the water at the right edge, in line with the days left
   const deep = d.months.slice(2).map((_, k) => ({ i: k + 1, crest: Math.max(...[k, k + 1, k + 2].map(j => up(d.months[j]))) })).sort((a, b) => a.crest - b.crest || Math.abs(a.i - 2.6) - Math.abs(b.i - 2.6))[0];
   // when those waves are too low there, under the three months whose waves stand highest
