@@ -29,7 +29,7 @@
 https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 아이폰 위젯으로 만들어줘
 ```
 
-위젯이 만들어지면 채팅의 위젯 카드에 **검토**나 **허용**이 보이는지 보고, 있으면 누르세요. 일정 서버에서 일정을 받아 오는 데 필요합니다. 그다음 홈 화면에서 이 순서로 놓으면 됩니다.
+위젯이 만들어지면 아이폰의 Claude 앱에서 그 채팅을 열고, 위젯 카드에 **검토**나 **허용**이 보이면 누르세요. 일정 서버에서 일정을 받아 오는 데 필요합니다. 그다음 홈 화면에 이 순서로 놓으면 됩니다. 사진을 누르면 크게 보입니다.
 
 <p align="center">
 <img src="images/guide/ios-1.jpg" width="32%" alt="1. 홈 화면 빈 곳을 길게 누르고, 왼쪽 위 붓 모양 버튼을 누른다">
@@ -42,6 +42,9 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 </p>
 
 1번의 붓 모양 버튼은 iOS 버전에 따라 **편집**이라고 적혀 있기도 합니다. 4번까지 하고 마켓 캘린더가 바로 보이면 **5번과 6번은 건너뛰세요.**
+
+- **크기 바꾸기:** 위젯을 길게 눌러 메뉴 맨 위의 네모 그림을 고릅니다.
+- **잠금 화면:** 잠금 화면을 길게 눌러 **사용자화**를 누르고, Claude의 **위젯**을 넣은 뒤 그것을 눌러 마켓 캘린더를 고릅니다.
 
 > [!NOTE]
 > iOS 26.4 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999074)이고, 만들 때 사용량이 듭니다. 안드로이드 폰이라면 [안드로이드용](README.android.md)을 보세요.
@@ -69,7 +72,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 
 ## <img src="images/stop.svg" height="20" alt=""> 지원 일정
 
-2027년 국내외 시장 일정 200여 개입니다. 일정 서버에서 한 시간마다 받아 오므로 **새 일정과 바뀐 날짜가 저절로 반영됩니다.**
+2027년 국내외 시장 일정 약 200개입니다. 일정 서버에서 한 시간마다 받아 오므로 **새 일정과 바뀐 날짜가 저절로 반영됩니다.**
 
 | | 일정 | 출처 |
 |:-:|---|---|
@@ -78,9 +81,10 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | <img src="images/flags/us.png" width="30" alt="미국"> | FOMC | [연방준비제도](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm) |
 | <img src="images/flags/kr.png" width="30" alt="한국"> | 금융통화위원회 | [언론 보도](https://biz.sbs.co.kr/amp/article/20000343023) |
 | <img src="images/flags/kr.png" width="30" alt="한국"> | 수출입동향 | [산업통상부](https://www.motir.go.kr/kor/article/ATCL3f49a5a8c) |
+| <img src="images/flags/kr.png" width="30" alt="한국"> | 소비자물가동향, 산업활동동향 (발표 계획이 나온 달까지) | [국가데이터처](https://mods.go.kr/menu.es?mid=a10305000000) |
 | <img src="images/flags/kr.png" width="30" alt="한국"> | 선물·옵션 만기, 코스피200 정기변경 | 한국거래소 [선물 안내](https://open.krx.co.kr/contents/OPN/01/01040201/OPN01040201.jsp), [지수 방법론](https://global.krx.co.kr/contents/GLB/02/0205/0205020300/GLB0205020300.jsp) |
 | <img src="images/flags/eu.png" width="30" alt="유럽연합"> | ECB 통화정책회의 | [유럽중앙은행](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) |
-| <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의 | [일본은행](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) |
+| <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의, 단칸 | 일본은행 [회의](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm), [통계](https://www.boj.or.jp/en/statistics/outline/index.htm) |
 | <img src="images/flags/gb.png" width="30" alt="영국"> | 영란은행 금리 결정 | [영란은행](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) |
 | <img src="images/flags/cn.png" width="30" alt="중국"> | 양회, 당대회, 중앙경제공작회의 | [중국 정부망](https://www.gov.cn/yaowen/liebiao/202512/content_7052938.htm), [인민망](https://cpc.people.com.cn/n1/2026/1030/c64094-40824306.html), [신화통신](https://www.news.cn/politics/20261210/9b680b6d894b41ca8417ce2331720095/c.html) |
 | 지&#8288;수 | MSCI 한국지수, S&P500·나스닥100 변경 | [MSCI](https://www.msci.com/eqb/pressreleases/archive/ir_dates.pdf), [나스닥](https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf) |
@@ -99,21 +103,28 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | 내 일정 추가 | "3월 20일에 우리 회사 주총 넣어줘" |
 | 예상치 직접 넣기 | "이번 CPI 예상치 3.1%로 표시해줘" |
 | 디자인 변경 | "노선 색을 파란색으로 바꿔줘" |
+| 새 버전 받기 | "이 저장소의 최신 버전으로 바꿔줘" |
 
-내가 넣은 일정은 내 위젯에만 보이고, 서버 일정과 함께 표시됩니다.
+내가 넣은 일정은 내 위젯에만 보이고, 서버 일정과 함께 표시됩니다. 고친 뒤 위젯 카드에 **업데이트**가 보이면 눌러 주세요.
 
 ## <img src="images/stop.svg" height="20" alt=""> 문제 해결
 
 <details>
 <summary>위젯 목록에 Claude가 없어요</summary>
 
-Claude 앱 아이콘을 길게 눌러 "Face ID 필요 안 함"으로 바꾸고, 앱을 한 번 연 뒤 다시 찾아보세요.
+Claude 앱이 Face ID로 잠겨 있으면 목록에 나오지 않습니다. 앱 아이콘을 길게 눌러 "Face ID 필요 안 함"으로 바꾸고, 앱을 한 번 연 뒤 다시 찾아보세요. 이때 Claude 채팅의 잠금도 함께 풀립니다.
 </details>
 
 <details>
 <summary>Claude는 있는데 "위젯" 화면이 없어요</summary>
 
 왼쪽으로 끝까지 밀어 보세요. 뒤쪽에 있습니다. 그래도 없으면 iOS와 Claude 앱을 업데이트하세요.
+</details>
+
+<details>
+<summary>위젯은 놓았는데 일정이 안 나와요</summary>
+
+채팅의 위젯 카드를 눌러 **검토**나 **허용**이 남아 있는지 확인하고, Claude 앱을 한 번 열어 주세요.
 </details>
 
 <details>
@@ -125,7 +136,7 @@ Claude 앱 아이콘을 길게 눌러 "Face ID 필요 안 함"으로 바꾸고, 
 <details>
 <summary>고친 내용이 안 보여요</summary>
 
-반영에 한 시간쯤 걸릴 수 있습니다. Claude 앱은 일주일에 한 번은 열어 주세요.
+채팅의 위젯 카드에 **업데이트**가 보이면 누르세요. 누르기 전에는 예전 그대로 보입니다. 반영에 한 시간쯤 걸릴 수 있습니다. Claude 앱은 일주일에 한 번은 열어 주세요.
 </details>
 
 <details>

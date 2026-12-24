@@ -29,7 +29,7 @@
 https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 안드로이드 위젯으로 만들어줘
 ```
 
-위젯이 만들어지면 이 순서로 놓으세요.
+위젯이 만들어지면 폰의 Claude 앱에서 그 채팅을 열고 이 순서로 놓으세요.
 
 1. 채팅에 뜬 위젯 카드에 **허용**이 보이면 누릅니다. 일정 서버에서 일정을 받아 오는 데 필요합니다.
 2. 카드에서 크기를 고르고 **홈 화면에 추가**를 누릅니다. 폰이 다시 물으면 **추가**를 누릅니다.
@@ -46,7 +46,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | 표시 | 뜻 |
 |---|---|
 | **글자가 든 큰 역** | 다음 일정. 옆의 D-숫자가 남은 날입니다 |
-| **미 · 한 · 일 · 유 · 영** | 미국, 한국, 일본, 유럽, 영국 일정 |
+| **미 · 한 · 일 · 유 · 영 · 중 · 세** | 미국, 한국, 일본, 유럽, 영국, 중국, 세계 일정 |
 | **열차** | 오늘. 일정이 다가올수록 다음 역에 가까워집니다 |
 | **작은 역** | 그 뒤에 이어지는 일정 |
 | **주황색 이름** | 핵심 일정 (FOMC, 금융통화위원회) |
@@ -61,11 +61,11 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 
 <img alt="같은 위젯의 낮 테마와 밤 테마. 낮에는 미색 종이, 밤에는 남색 바탕" src="images/themes-android.png">
 
-낮 테마와 밤 테마는 아침 7시와 저녁 7시에 바뀝니다. 위젯 가장자리를 끌어 크기를 바꾸면 배치도 그에 맞게 바뀝니다. 안드로이드는 잠금 화면 위젯을 지원하지 않습니다.
+낮 테마와 밤 테마는 아침 7시와 저녁 7시에 바뀝니다. 위젯 가장자리를 끌어 크기를 바꾸면 배치도 그에 맞게 바뀝니다. 안드로이드 잠금 화면용 디자인은 아직 없습니다.
 
 ## <img src="images/stop.svg" height="20" alt=""> 지원 일정
 
-2027년 국내외 시장 일정 200여 개입니다. 일정 서버에서 한 시간마다 받아 오므로 **새 일정과 바뀐 날짜가 저절로 반영됩니다.**
+2027년 국내외 시장 일정 약 200개입니다. 일정 서버에서 한 시간마다 받아 오므로 **새 일정과 바뀐 날짜가 저절로 반영됩니다.**
 
 | | 일정 | 출처 |
 |:-:|---|---|
@@ -74,9 +74,10 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | <img src="images/flags/us.png" width="30" alt="미국"> | FOMC | [연방준비제도](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm) |
 | <img src="images/flags/kr.png" width="30" alt="한국"> | 금융통화위원회 | [언론 보도](https://biz.sbs.co.kr/amp/article/20000343023) |
 | <img src="images/flags/kr.png" width="30" alt="한국"> | 수출입동향 | [산업통상부](https://www.motir.go.kr/kor/article/ATCL3f49a5a8c) |
+| <img src="images/flags/kr.png" width="30" alt="한국"> | 소비자물가동향, 산업활동동향 (발표 계획이 나온 달까지) | [국가데이터처](https://mods.go.kr/menu.es?mid=a10305000000) |
 | <img src="images/flags/kr.png" width="30" alt="한국"> | 선물·옵션 만기, 코스피200 정기변경 | 한국거래소 [선물 안내](https://open.krx.co.kr/contents/OPN/01/01040201/OPN01040201.jsp), [지수 방법론](https://global.krx.co.kr/contents/GLB/02/0205/0205020300/GLB0205020300.jsp) |
 | <img src="images/flags/eu.png" width="30" alt="유럽연합"> | ECB 통화정책회의 | [유럽중앙은행](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) |
-| <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의 | [일본은행](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm) |
+| <img src="images/flags/jp.png" width="30" alt="일본"> | BOJ 금융정책결정회의, 단칸 | 일본은행 [회의](https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm), [통계](https://www.boj.or.jp/en/statistics/outline/index.htm) |
 | <img src="images/flags/gb.png" width="30" alt="영국"> | 영란은행 금리 결정 | [영란은행](https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates) |
 | <img src="images/flags/cn.png" width="30" alt="중국"> | 양회, 당대회, 중앙경제공작회의 | [중국 정부망](https://www.gov.cn/yaowen/liebiao/202512/content_7052938.htm), [인민망](https://cpc.people.com.cn/n1/2026/1030/c64094-40824306.html), [신화통신](https://www.news.cn/politics/20261210/9b680b6d894b41ca8417ce2331720095/c.html) |
 | 지&#8288;수 | MSCI 한국지수, S&P500·나스닥100 변경 | [MSCI](https://www.msci.com/eqb/pressreleases/archive/ir_dates.pdf), [나스닥](https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf) |
@@ -95,8 +96,9 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 | 내 일정 추가 | "3월 20일에 우리 회사 주총 넣어줘" |
 | 예상치 직접 넣기 | "이번 CPI 예상치 3.1%로 표시해줘" |
 | 디자인 변경 | "노선 색을 파란색으로 바꿔줘" |
+| 새 버전 받기 | "이 저장소의 최신 버전으로 바꿔줘" |
 
-내가 넣은 일정은 내 위젯에만 보이고, 서버 일정과 함께 표시됩니다.
+내가 넣은 일정은 내 위젯에만 보이고, 서버 일정과 함께 표시됩니다. 고친 뒤 위젯 카드에 **업데이트**가 보이면 눌러 주세요.
 
 ## <img src="images/stop.svg" height="20" alt=""> 문제 해결
 
@@ -113,6 +115,12 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 </details>
 
 <details>
+<summary>위젯은 놓았는데 일정이 안 나와요</summary>
+
+채팅의 위젯 카드를 눌러 **허용**이 남아 있는지 확인하고, Claude 앱을 한 번 열어 주세요.
+</details>
+
+<details>
 <summary>"갱신 지연"이 떠요</summary>
 
 나흘 넘게 일정 서버에서 새 목록을 받지 못했다는 뜻입니다. 인터넷 연결을 확인하고 Claude 앱을 한 번 열어 주세요. 계속되면 [Issues](https://github.com/MarcoYou/market-calendar-widget/issues)에 알려 주세요.
@@ -121,7 +129,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 <details>
 <summary>고친 내용이 안 보여요</summary>
 
-반영에 한 시간쯤 걸릴 수 있습니다. Claude 앱은 일주일에 한 번은 열어 주세요.
+채팅의 위젯 카드에 **업데이트**가 보이면 누르세요. 누르기 전에는 예전 그대로 보입니다. 반영에 한 시간쯤 걸릴 수 있습니다. Claude 앱은 일주일에 한 번은 열어 주세요.
 </details>
 
 <details>
