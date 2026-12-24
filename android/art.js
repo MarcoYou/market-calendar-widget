@@ -101,18 +101,15 @@ function flat(c, w, h, d) {
   bg(c, w, h, d); track(c, [[-44, 22], [w / 2, 22], [w + 44, 22]], T.line, 10); nextStop(c, 150, 24, d.cc, d.dday); pullIn(c, d, 150, 23); if (d.left > 0) { const x = 26 + 88 * (1 - (Math.min(14, Math.max(1, d.left)) - 1) / 13); todayStop(c, x, 22); }
   word(c, d.n, 16, 78, 38, heroInk(d), "left", 92, 800); word(c, d.short, 116, 62, 15, d.key ? T.hot : T.ink, "left", 88); metaLine(c, d, 116, 80, 88); if (d.pages > 1) knob(c, w - 34, 62, 1);
 }
-// the river: the higher the water, the more events in that month. No numbers: they read as an indicator's value
+// the river: the higher the water, the more rate decisions in that month (FOMC and the Bank of Korea count double). No numbers: they read as an indicator's value
 function river(c, w, y, h, d) {
   if (!d.months.length) return;
-  const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 26 - (m.n / top) * (h - 44), X = i => x0 + cw * (i + 0.5), P = [[-44, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 44, up(d.months.at(-1)) + 3]];
+  const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 46 - (m.n / top) * (h - 54), X = i => x0 + cw * (i + 0.5), P = [[-44, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 44, up(d.months.at(-1)) + 3]];
   c.beginPath(); c.moveTo(-44, y + h + 44); c.lineTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.lineTo(w + 44, y + h + 44); c.closePath(); c.fillStyle = T.river; c.fill();
   c.strokeStyle = T.crest; c.lineWidth = 2; c.beginPath(); c.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.stroke();
   d.months.forEach((m, i) => { word(c, m.m, X(i), y + h - 17, 12, T.onRiver, "center", cw - 2, 600); });
   // the maker's imprint, in the water at the right edge, in line with the days left
-  const deep = d.months.slice(2).map((_, k) => ({ i: k + 1, crest: Math.max(...[k, k + 1, k + 2].map(j => up(d.months[j]))) })).sort((a, b) => a.crest - b.crest || Math.abs(a.i - 2.6) - Math.abs(b.i - 2.6))[0];
-  // when those waves are too low there, under the three months whose waves stand highest
-  const right = Math.max(...d.months.slice(-2).map(up)), at = right <= y + h - 45 ? { crest: right, x: w - 17, side: "right" } : deep && { crest: deep.crest, x: X(deep.i), side: "center" };
-  if (at && y + h - 28 - at.crest >= 17) word(c, MAKER, at.x, Math.max(at.crest + 14, y + h - (h > 90 ? 44 : 35)), 12, T.onRiver, at.side, 3 * cw, 600);
+  word(c, MAKER, w - 17, Math.max(Math.max(...d.months.slice(-3).map(up)) + 14, y + h - (h > 90 ? 44 : 35)), 12, T.onRiver, "right", 3 * cw, 600);
 }
 
 function places(frame, w, h, d) {

@@ -41,11 +41,12 @@ const pagesOf = (v, f) => Math.max(1, f === "small" ? v.list.length : Math.ceil(
 const pageOf = (ctx, v) => { const p = ctx.state.pages?.[ctx.family]; return p && p[1] === v.today ? Math.min(p[0], pagesOf(v, ctx.family) - 1) : 0; };
 const turn = (ctx, by) => { const v = view(ctx), n = pagesOf(v, ctx.family); ctx.state.pages = { ...(ctx.state.pages ?? {}), [ctx.family]: [(pageOf(ctx, v) + by + n) % n, v.today] }; };
 
-// 앞으로 6달의 월별 일정 수. 서버가 보낸 수가 있으면 그 수를, 없으면 목록에서 센 수를 쓴다.
+// 앞으로 6달의 물결 높이. 서버가 보낸 값이 있으면 그 값을, 없으면 목록에서 센 값을 쓴다.
+const rate = l => l.filter(e => e.kind === "통화정책").reduce((a, e) => a + (e.key ? 2 : 1), 0);   // 물결 높이: 금리 회의 수. FOMC와 금통위는 두 배
 const sixMonths = v => {
   const first = partsOf(v.from), counted = new Map(v.months.map(m => [m.month, m]));
   return Array.from({ length: 6 }, (_, i) => { const p = partsOf(dayAt(first.year, first.month + i, 1)), c = counted.get(p.year + "-" + String(p.month).padStart(2, "0")), mine = v.list.filter(e => partsOf(e.d).year === p.year && partsOf(e.d).month === p.month);
-    return { m: p.month + "월", n: c ? c.n : mine.length, key: c ? c.key : mine.some(e => e.key) }; });
+    return { m: p.month + "월", n: c ? c.n : rate(mine), key: c ? c.key : mine.some(e => e.key) }; });
 };
 const heroOf = (e, v) => ({ cc: e.cc, name: bare(e.name, e.cc), short: bare(e.short, e.cc), key: e.key, kind: e.kind, when: dated(e), span: span(e), left: Math.max(0, e.d - v.today), now: e.d <= v.today, ...(e.hit ? { n: e.hit.actual, hit: true, label: !e.hit.label || e.name.includes(e.hit.label) ? "발표" : e.hit.label, sub: forecast(e.hit.expected) } : { n: dn(e, v), hit: false, sub: forecast(e.exp) }) });
 const boardOf = ctx => {
@@ -77,7 +78,7 @@ widget = {
     const str = x => (typeof x === "string" ? x : ""), list = x => (Array.isArray(x) ? x : []);
     ctx.state.at = str(d?.at) || str(mine?.at) || null;
     ctx.state.events = [...own, ...eventsOf(d).filter(e => !taken.has(id(e)))].slice(0, 100);
-    ctx.state.months = list(d?.months).filter(m => m && typeof m.month === "string" && typeof m.n === "number").slice(0, 12).map(m => { const more = own.filter(e => !had.has(id(e)) && e.day.startsWith(m.month)); return { month: m.month, n: m.n + more.length, key: m.key === true || more.some(e => e.key) }; });
+    ctx.state.months = list(d?.months).filter(m => m && typeof m.month === "string" && typeof m.n === "number").slice(0, 12).map(m => { const more = own.filter(e => !had.has(id(e)) && e.day.startsWith(m.month)); return { month: m.month, n: m.n + rate(more), key: m.key === true || more.some(e => e.key) }; });
     const done = [...list(mine?.done), ...list(d?.done)].filter(x => x && typeof x.day === "string" && typeof x.name === "string" && typeof x.actual === "string" && x.actual);
     ctx.state.done = done.filter((x, i) => done.findIndex(y => id(y) === id(x)) === i).slice(0, 10)
       .map(x => ({ day: x.day, out: str(x.out), when: "", name: x.name, short: str(x.short) || x.name, cc: str(x.cc), kind: str(x.kind), key: x.key === true, label: str(x.label), actual: x.actual, expected: str(x.expected), verdict: str(x.verdict) }));

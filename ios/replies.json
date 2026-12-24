@@ -84,13 +84,13 @@
    {"cc": "US", "day": "2027-05-12", "exp": "", "key": false, "kind": "원자재·소비", "name": "USDA 2027/28 농산물 수급", "when": "5/12", "short": "USDA 수급"}
   ],
   "months": [
-   {"n": 2, "key": false, "month": "2026-12"},
-   {"n": 17, "key": true, "month": "2027-01"},
-   {"n": 17, "key": true, "month": "2027-02"},
-   {"n": 20, "key": true, "month": "2027-03"},
-   {"n": 17, "key": true, "month": "2027-04"},
-   {"n": 15, "key": true, "month": "2027-05"},
-   {"n": 23, "key": true, "month": "2027-06"}
+   {"n": 0, "key": false, "month": "2026-12"},
+   {"n": 5, "key": true, "month": "2027-01"},
+   {"n": 4, "key": true, "month": "2027-02"},
+   {"n": 5, "key": true, "month": "2027-03"},
+   {"n": 7, "key": true, "month": "2027-04"},
+   {"n": 2, "key": true, "month": "2027-05"},
+   {"n": 5, "key": true, "month": "2027-06"}
   ],
   "kinds": [],
   "done": []
