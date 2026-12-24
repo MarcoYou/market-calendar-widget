@@ -2,7 +2,7 @@
 
 <h1 align="center">마켓 캘린더 위젯</h1>
 
-<p align="center">국내외 주식시장 주요 일정을 보여 주는 Claude 위젯</p>
+<p align="center">애널리스트가 만든 국내외 주식시장 일정 위젯</p>
 
 <p align="center">
   <a href="README.md"><img alt="iOS용 보기" src="https://img.shields.io/badge/iOS-8A7A70?style=for-the-badge&logo=apple&logoColor=white"></a>
@@ -138,11 +138,7 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 이 페이지의 **Code → Download ZIP**으로 받은 파일을 채팅에 첨부하고 같은 말을 하세요.
 </details>
 
-**그래도 안 되거나 날짜가 틀렸다면** 아래 한 줄을 위젯을 만든 채팅에 붙여 넣으세요. Claude가 먼저 고쳐 보고, 안 되면 제작자에게 보낼 신고 글을 써 줍니다. 확인하고 등록만 누르시면 됩니다(GitHub 계정 필요).
-
-```
-https://github.com/MarcoYou/market-calendar-widget 위젯에 문제가 있어. INSTALL.md의 "문제를 알리고 싶다고 할 때"대로 도와줘. 문제는:
-```
+**그래도 안 되거나 날짜가 틀렸다면** 위젯을 만든 채팅에 "날짜가 틀렸어", "위젯이 이상해"처럼 말하세요. Claude가 먼저 고쳐 보고, 안 되면 제작자에게 보낼 신고 글을 써 줍니다. 확인하고 등록만 누르시면 됩니다(GitHub 계정 필요). 새 채팅이라면 이 페이지 주소를 함께 붙여 넣으세요.
 
 직접 쓰시려면 [여기](https://github.com/MarcoYou/market-calendar-widget/issues/new?template=problem.yml)에 남겨 주세요.
 
