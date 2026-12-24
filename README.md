@@ -29,7 +29,19 @@
 https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대로 내 아이폰 위젯으로 만들어줘
 ```
 
-위젯이 만들어지면 Claude 앱을 한 번 열고, 홈 화면을 길게 눌러 **편집 → 위젯 추가 → Claude → Widgets**를 넣으세요. **선택**을 눌러 "마켓 캘린더"를 고르면 끝입니다. 일정 서버 접속을 허용할지 물으면 허용해 주세요.
+위젯이 만들어지면 채팅의 위젯 카드에 **검토**나 **허용**이 보이는지 보고, 있으면 누르세요. 일정 서버에서 일정을 받아 오는 데 필요합니다. 그다음 홈 화면에서 이 순서로 놓으면 됩니다.
+
+<p align="center">
+<img src="images/guide/ios-1.jpg" width="32%" alt="1. 홈 화면 빈 곳을 길게 누르고, 왼쪽 위 붓 모양 버튼을 누른다">
+<img src="images/guide/ios-2.jpg" width="32%" alt="2. 메뉴에서 위젯 추가를 누른다">
+<img src="images/guide/ios-3.jpg" width="32%" alt="3. 검색 칸에 Claude를 쓰고 목록에서 Claude를 누른다">
+<br><br>
+<img src="images/guide/ios-4.jpg" width="32%" alt="4. 제목이 위젯인 화면까지 왼쪽으로 밀고, 위젯 추가를 누른다">
+<img src="images/guide/ios-5.jpg" width="32%" alt="5. 마켓 캘린더가 안 보이면 위젯을 길게 눌러 위젯 편집을 누른다">
+<img src="images/guide/ios-6.jpg" width="32%" alt="6. 위젯 이름을 눌러 목록에서 마켓 캘린더를 고른다">
+</p>
+
+1번의 붓 모양 버튼은 iOS 버전에 따라 **편집**이라고 적혀 있기도 합니다. 4번까지 하고 마켓 캘린더가 바로 보이면 **5번과 6번은 건너뛰세요.**
 
 > [!NOTE]
 > iOS 26.4 이상과 Claude Pro, Max, Ultra 요금제가 필요합니다. 위젯은 Claude의 [베타 기능](https://support.claude.com/en/articles/18999074)이고, 만들 때 사용량이 듭니다. 안드로이드 폰이라면 [안드로이드용](README.android.md)을 보세요.
@@ -99,9 +111,9 @@ Claude 앱 아이콘을 길게 눌러 "Face ID 필요 안 함"으로 바꾸고, 
 </details>
 
 <details>
-<summary>Claude는 있는데 Widgets가 없어요</summary>
+<summary>Claude는 있는데 "위젯" 화면이 없어요</summary>
 
-iOS와 Claude 앱을 업데이트하세요.
+왼쪽으로 끝까지 밀어 보세요. 뒤쪽에 있습니다. 그래도 없으면 iOS와 Claude 앱을 업데이트하세요.
 </details>
 
 <details>
