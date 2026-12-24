@@ -138,7 +138,13 @@ https://github.com/MarcoYou/market-calendar-widget 를 받아서 INSTALL.md대�
 이 페이지의 **Code → Download ZIP**으로 받은 파일을 채팅에 첨부하고 같은 말을 하세요.
 </details>
 
-잘못된 날짜나 오류는 [Issues](https://github.com/MarcoYou/market-calendar-widget/issues)에 남겨 주세요.
+**그래도 안 되거나 날짜가 틀렸다면** 아래 한 줄을 위젯을 만든 채팅에 붙여 넣으세요. Claude가 먼저 고쳐 보고, 안 되면 제작자에게 보낼 신고 글을 써 줍니다. 확인하고 등록만 누르시면 됩니다(GitHub 계정 필요).
+
+```
+https://github.com/MarcoYou/market-calendar-widget 위젯에 문제가 있어. INSTALL.md의 "문제를 알리고 싶다고 할 때"대로 도와줘. 문제는:
+```
+
+직접 쓰시려면 [여기](https://github.com/MarcoYou/market-calendar-widget/issues/new?template=problem.yml)에 남겨 주세요.
 
 ## <img src="images/stop.svg" height="20" alt=""> 유의 사항 및 라이선스
 

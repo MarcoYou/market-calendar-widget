@@ -1,0 +1,30 @@
+name: 문제 알리기
+description: 날짜나 수치가 틀렸거나, 위젯이 이상하게 보이거나, 설치가 안 될 때
+title: "[문제] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 아는 만큼만 적으셔도 됩니다. 누구나 볼 수 있는 글이니 이름, 연락처, 직접 넣은 일정은 빼 주세요.
+  - type: textarea
+    id: what
+    attributes:
+      label: 무엇이 잘못됐나요?
+      placeholder: "예: 미국 12월 소비자물가 날짜가 1/13인데 1/14로 나와요"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: 폰과 버전
+      placeholder: "예: 아이폰 17, iOS 27.1 / 갤럭시 S26, 안드로이드 16"
+  - type: textarea
+    id: detail
+    attributes:
+      label: 언제, 어떤 크기에서 그랬나요?
+      placeholder: "예: 12월 24일 오후 2시, 아주 큰 크기"
+  - type: textarea
+    id: photo
+    attributes:
+      label: 화면 사진 (있으면)
+      description: 위젯만 보이게 잘라서 여기에 끌어다 놓으세요.
