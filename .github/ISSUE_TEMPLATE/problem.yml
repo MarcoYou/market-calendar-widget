@@ -16,8 +16,8 @@ body:
   - type: input
     id: phone
     attributes:
-      label: 폰과 버전
-      placeholder: "예: 아이폰 17, iOS 27.1 / 갤럭시 S26, 안드로이드 16"
+      label: 기기와 버전
+      placeholder: "예: 아이폰 17, iOS 27.1 / 갤럭시 S26, 안드로이드 16 / 맥, 아이패드"
   - type: textarea
     id: detail
     attributes:
