@@ -46,10 +46,12 @@ const rowsOf = v => [
 // 앞으로 6달의 물결 높이. 서버가 보낸 값이 있으면 그 값을, 없으면 목록에서 센 값을 쓴다.
 const rate = l => l.filter(e => e.kind === "통화정책").reduce((a, e) => a + (e.key ? 2 : 1), 0);   // 물결 높이: 금리 회의 수. FOMC와 금통위는 두 배
 const sixMonths = v => {
-  const first = partsOf(v.from), counted = new Map(v.months.map(m => [m.month, m]));
+  const first = partsOf(Math.max(v.from, v.today)), counted = new Map(v.months.map(m => [m.month, m]));
   return Array.from({ length: 6 }, (_, i) => { const p = partsOf(dayAt(first.year, first.month + i, 1)), c = counted.get(p.year + "-" + String(p.month).padStart(2, "0")), mine = v.list.filter(e => partsOf(e.d).year === p.year && partsOf(e.d).month === p.month);
     return { m: p.month + "월", n: c ? c.n : rate(mine), key: c ? c.key : mine.some(e => e.key) }; });
 };
+// 서퍼의 자리: 물결의 첫 달에서 오늘이 며칠쯤인지(0은 1일, 1은 말일). 이번 달 일정이 다 끝나 다음 달부터 보이면 맨 앞에 선다
+const surfOf = v => { const p = partsOf(v.today), q = partsOf(Math.max(v.from, v.today)); return p.month === q.month && p.year === q.year ? (p.n - 0.5) / (dayAt(p.year, p.month + 1, 1) - dayAt(p.year, p.month, 1)) : 0; };
 const heroOf = (e, v) => ({ cc: e.cc, name: bare(e.name, e.cc), short: bare(e.short, e.cc), key: e.key, kind: e.kind, when: dated(e), span: span(e), left: Math.max(0, e.d - v.today), dday: e.d <= v.today, ...(e.hit ? { n: e.hit.actual, hit: true, label: !e.hit.label || e.name.includes(e.hit.label) ? "발표" : e.hit.label, sub: forecast(e.hit.expected) } : { n: dn(e, v), hit: false, sub: forecast(e.exp) }) });
 const EMPTY = { n: "—", left: 0, span: "", cc: "", sub: "", when: "", kind: "", key: false, dday: false, hit: false, label: "", rows: [], months: [] };
 const boardOf = ctx => {
@@ -57,7 +59,7 @@ const boardOf = ctx => {
   const e = v.list[f.per ? 0 : page], late = v.old ? "갱신 지연" : "", night = f.snug && isNight(ctx), none = ctx.state.got ? "남은 일정 없음" : "일정 준비 중";
   if (!e) return { d: { ...EMPTY, night, late, name: none, short: none, pages: 1 }, f, page: 0, v };
   const h = heroOf(e, v);
-  return { d: { ...h, label: h.label ?? "", night, late, pages, page, rows: rows.slice(page * f.per, page * f.per + f.per), months: f.name === "large" ? sixMonths(v) : [] }, f, page, v };
+  return { d: { ...h, label: h.label ?? "", night, late, pages, page, rows: rows.slice(page * f.per, page * f.per + f.per), months: f.name === "large" ? sixMonths(v) : [], surf: surfOf(v) }, f, page, v };
 };
 const spoken = d => ["시장 일정", d.late, d.name, d.hit ? "발표 " + d.n : d.n, d.when, d.sub, ...d.rows.map(r => [r.date, r.short, r.dn, r.value, r.note].filter(Boolean).join(" ")), d.pages > 1 && d.rows.length ? d.page + 1 + "/" + d.pages + "쪽" : "", ...d.months.map(m => m.m + (m.n ? " 금리 회의" : ""))].filter(Boolean).join(", ").slice(0, 295);
 const turn = (ctx, a, by) => { ctx.state.pages = { ...(ctx.state.pages ?? {}), [a.f]: [(a.page + by + a.pages) % a.pages, a.day] }; };

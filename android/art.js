@@ -92,7 +92,7 @@ function tall(c, w, h, d) {
   d.rows.forEach((r, i) => { const y = 224 + i * gap; dotStop(c, 26, y, r.now); word(c, r.date, 41, y + 5, 13, T.date, "left", 35, 800); word(c, r.short, 79, y + 5, 14, r.key ? T.hot : T.ink, "left", w - 16 - 79); });
 }
 function large(c, w, h, d) {
-  bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 95 - 161) / (n - 1)) : 0;
+  bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 98 - 161) / (n - 1)) : 0;
   track(c, [[-44, 32], [312, 32], [312, 130], [34, 130], [34, h + 44]], T.line, 12, 26); today(c, d, 32, 28, 278); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, 2); flip(c, d, 278, 107, 70);
   word(c, d.n, 16, 97, 45, heroInk(d), "left", 108, 800); const l = lines(c, d.name, 16, 161); l.forEach((s, i) => word(c, s, 136, 97 - (l.length < 2 ? 17 : 29) + i * 18, 16, d.key ? T.hot : T.ink, "left", 147)); metaLine(c, d, 17, 117, 176, 1);
   d.rows.forEach((r, i) => { const y = 161 + i * gap, up = r.note || r.hit ? -6 : 0; dotStop(c, 34, y, r.now); chip(c, 59, y + up, r.cc); word(c, r.date, 75, y + 5 + up, 13.5, T.date, "left", 38, 800); word(c, wide_(c, r.name, "700 14px sans-serif") > 1.08 * (w - 64 - 118) ? r.name.replace(/ \([^)]*\)$/, "") : r.name, 118, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 64 - 118); if (r.note || r.hit) result(c, r, 117, y + 12, 165); word(c, r.dn, w - 17, y + 5, 13, T.soft, "right", 44, 600); });
@@ -101,12 +101,27 @@ function flat(c, w, h, d) {
   bg(c, w, h, d); track(c, [[-44, 22], [w / 2, 22], [w + 44, 22]], T.line, 10); nextStop(c, 150, 24, d.cc, d.dday); pullIn(c, d, 150, 23); if (d.left > 0) { const x = 26 + 88 * (1 - (Math.min(14, Math.max(1, d.left)) - 1) / 13); todayStop(c, x, 22); }
   word(c, d.n, 16, 78, 38, heroInk(d), "left", 92, 800); word(c, d.short, 116, 62, 15, d.key ? T.hot : T.ink, "left", 88); metaLine(c, d, 116, 80, 88); if (d.pages > 1) knob(c, w - 34, 62, 1);
 }
+// a small surfer of paper rides the water where today is: early in the month at the left of its name, late at the right; the board tilts with the wave
+function surfer(c, P, at, s) {
+  const i = Math.max(0, P.findIndex((p, k) => k && p[0] >= at) - 1), a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2, of = (t, p, q, r, u) => (1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * q + 3 * (1 - t) * t * t * r + t ** 3 * u;
+  let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { const t = (lo + hi) / 2; if (of(t, a[0], m, m, b[0]) < at) lo = t; else hi = t; }
+  const y = t => of(t, a[1], a[1], b[1], b[1]), x = t => of(t, a[0], m, m, b[0]), t0 = Math.max(0, lo - 0.05), t1 = Math.min(1, lo + 0.05), lean = Math.max(-0.4, Math.min(0.4, Math.atan2(y(t1) - y(t0), x(t1) - x(t0))));
+  const limb = (w, f, ...p) => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); for (let k = 2; k < p.length; k += 2) c.lineTo(p[k], p[k + 1]); c.stroke(); };
+  c.save(); c.translate(at, y(lo) - 0.6 * s); c.rotate(lean - 0.07); c.scale(s, s); c.lineCap = "round"; c.lineJoin = "round";
+  // the spray behind, the board (its edge, then its top), the rider
+  [[-13.6, -2.8, 1], [-15.8, -4.9, 0.8], [-12.6, -5.8, 0.6]].forEach(p => disc(c, ...p, T.crest));
+  const board = (d, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(-11, d - 1.2); c.quadraticCurveTo(0, d + 3.4, 9, d + 0.2); c.quadraticCurveTo(11.6, d - 1, 12.6, d - 3); c.quadraticCurveTo(6, d - 1.2, -11, d - 1.2); c.closePath(); c.fill(); };
+  board(0.9, T.side); board(0, T.line);
+  limb(2.5, T.ring, -5.2, -2, -5.4, -5.2, -1.6, -6.8); limb(2.5, T.ring, 4.4, -1.8, 4, -5.4, -1.2, -7); limb(3.2, T.ring, -1.2, -7.4, 1, -11); limb(1.8, T.ring, 0.8, -11.2, 5, -9.8, 7.6, -11); limb(1.8, T.ring, 0.6, -11.2, -3.4, -11.4, -5.4, -13.4);
+  disc(c, 2.7, -14.6, 2.3, T.ring); c.restore();
+}
 // the river: the higher the water, the more rate decisions in that month (FOMC and the Bank of Korea count double). No numbers: they read as an indicator's value
 function river(c, w, y, h, d) {
   if (!d.months.length) return;
-  const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 46 - (m.n / top) * (h - 54), X = i => x0 + cw * (i + 0.5), P = [[-44, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 44, up(d.months.at(-1)) + 3]];
+  const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 46 - (m.n / top) * (h - (h > 90 ? 54 : 57)), X = i => x0 + cw * (i + 0.5), P = [[-44, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 44, up(d.months.at(-1)) + 3]];
   c.beginPath(); c.moveTo(-44, y + h + 44); c.lineTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.lineTo(w + 44, y + h + 44); c.closePath(); c.fillStyle = T.river; c.fill();
   c.strokeStyle = T.crest; c.lineWidth = 2; c.beginPath(); c.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.stroke();
+  surfer(c, P, x0 + cw * d.surf, h > 90 ? 1.15 : 0.92);
   d.months.forEach((m, i) => { word(c, m.m, X(i), y + h - 17, 12, T.onRiver, "center", cw - 2, 600); });
   // the maker's imprint, in the water at the right edge, in line with the days left
   word(c, MAKER, w - 17, Math.max(Math.max(...d.months.slice(-3).map(up)) + 14, y + h - (h > 90 ? 44 : 35)), 12, T.onRiver, "right", 3 * cw, 600);
