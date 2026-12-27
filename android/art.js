@@ -25,8 +25,8 @@ function network(c, w, h) {
   [[[-14, 13], [w * 0.3, 13], [w * 0.3 + 30, -17]], [[w * 0.52, -14], [w * 0.52 + 27, 13], [w + 14, 13]], [[w - 7, -10], [w - 7, h + 14]]].forEach(p => track(c, p, T.net, 5, 12));
   [[w * 0.12, 13], [w - 7, 13]].forEach(p => { disc(c, p[0], p[1], 5, "#33456F"); disc(c, p[0], p[1], 2.5, T.ground); });
 }
-const LIGHT = { ground: GROUND, line: "#DE6A41", side: "#A2401F", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", chip: "#EFDFC6", chipInk: "#6A4F40", net: "", tag: "#2A1B15", tagInk: "#FFF6E9" };
-const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C", tag: "#FFF6E9", tagInk: "#101B33" };
+const LIGHT = { ground: GROUND, line: "#DE6A41", side: "#A2401F", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", deep: "#A6CCD1", chip: "#EFDFC6", chipInk: "#6A4F40", net: "", tag: "#2A1B15", tagInk: "#FFF6E9" };
+const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", deep: "#275582", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C", tag: "#FFF6E9", tagInk: "#101B33" };
 let T = LIGHT;
 const rings = (c, x, y, ...a) => { for (let i = 0; i < a.length; i += 2) disc(c, x, y, a[i], a[i + 1]); };
 // the next stop: the letter of its country in an orange ring, thick on the day itself
@@ -115,22 +115,24 @@ function surfer(c, P, at, s) {
   limb(2.5, T.ring, -5.2, -2, -5.4, -5.2, -1.6, -6.8); limb(2.5, T.ring, 4.4, -1.8, 4, -5.4, -1.2, -7); limb(3.2, T.ring, -1.2, -7.4, 1, -11); limb(1.8, T.ring, 0.8, -11.2, 5, -9.8, 7.6, -11); limb(1.8, T.ring, 0.6, -11.2, -3.4, -11.4, -5.4, -13.4);
   disc(c, 2.7, -14.6, 2.3, T.ring); c.restore();
 }
-// the river: the higher the water, the more rate decisions in that month (FOMC and the Bank of Korea count double). No numbers: they read as an indicator's value
+// the river: the month that is on show stands in darker water, its name on a tab. The higher the water, the more rate decisions in that month (FOMC and the Bank of Korea count double). No numbers: they read as an indicator's value
 function river(c, w, y, h, d) {
   if (!d.months.length) return;
   const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 46 - (m.n / top) * (h - (h > 90 ? 54 : 57)), X = i => x0 + cw * (i + 0.5), P = [[-44, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 44, up(d.months.at(-1)) + 3]];
   c.beginPath(); c.moveTo(-44, y + h + 44); c.lineTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.lineTo(w + 44, y + h + 44); c.closePath(); c.fillStyle = T.river; c.fill();
+  c.save(); c.clip(); c.fillStyle = T.deep; c.fillRect(X(d.sel) - cw / 2, y - 20, cw, h + 64); c.restore();
   c.strokeStyle = T.crest; c.lineWidth = 2; c.beginPath(); c.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.stroke();
   surfer(c, P, x0 + cw * d.surf, h > 90 ? 1.15 : 0.92);
-  d.months.forEach((m, i) => { word(c, m.m, X(i), y + h - 17, 12, T.onRiver, "center", cw - 2, 600); });
+  d.months.forEach((m, i) => { const at = y + h - 17, on = i === d.sel; if (on) { c.fillStyle = T.onRiver; c.beginPath(); c.roundRect(X(i) - 18, at - 13.4, 36, 18, 9); c.fill(); } word(c, m.m, X(i), at, 12, on ? T.ground : T.onRiver, "center", cw - 2, on ? 800 : 600); });
   // the maker's imprint, in the water at the right edge, in line with the days left
   word(c, MAKER, w - 17, Math.max(Math.max(...d.months.slice(-3).map(up)) + 14, y + h - (h > 90 ? 44 : 35)), 12, T.onRiver, "right", 3 * cw, 600);
 }
 
 function places(frame, w, h, d) {
-  if (d.pages < 2) return [];
+  const water = frame === "large" ? d.months.map((m, i) => ({ name: "pick", index: i, x: 58 + ((w - 70) / 6) * i, y: h - 56, w: (w - 70) / 6, h: 48 })) : [];
+  if (d.pages < 2) return water;
   if (frame === "small" || frame === "tall") return [{ name: "next", x: w - 58, y: 10, w: 48, h: 48 }];
   if (frame === "flat") return [{ name: "next", x: w - 58, y: 38, w: 48, h: 48 }];
   const [x, y] = frame === "wide" ? [w - 58, 10] : [254, 84];
-  return [{ name: "next", x, y, w: 48, h: 48 }, { name: "prev", x: x - 70, y, w: 48, h: 48 }];
+  return [{ name: "next", x, y, w: 48, h: 48 }, { name: "prev", x: x - 70, y, w: 48, h: 48 }, ...water];
 }

@@ -46,8 +46,8 @@ const todayStop = (c, x, y, tilt) => {
 // on the day itself the train pulls in: its nose over the flag's ring, on the line as it runs there (turn: 0 level, 1 on the slant, 2 down)
 const pullIn = (c, d, x, y, turn = 0) => { if (d.now && !d.hit) todayStop(c, x - [17, 7, 0][turn], y - [0, 16.5, 17][turn], [0, 1.4, 2][turn]); };
 const MAKER = "created by 유건호";
-const LIGHT = { ground: GROUND, line: "#DE6A41", side: "#A2401F", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", chip: "#EFDFC6", chipInk: "#6A4F40", net: "" };
-const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C" };
+const LIGHT = { ground: GROUND, line: "#DE6A41", side: "#A2401F", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", deep: "#A6CCD1", chip: "#EFDFC6", chipInk: "#6A4F40", net: "" };
+const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", deep: "#275582", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C" };
 let T = LIGHT;
 const late = d => d.title === "갱신 지연";
 // the train runs along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the flag
@@ -60,17 +60,26 @@ function today(c, d, y, x0, x1, bend = 0) {
 }
 function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [94, 34], [132, 72], [132, 180]], T.line, 12); today(c, d, 34, 30, 92, 20); nextStop(c, 132, 84, d.cc, d.now); pullIn(c, d, 132, 84, 1); if (d.rows.length) dotStop(c, 132, 132, d.rows[0].now);
   word(c, d.n, 16, 106, 43, heroInk(d), "left", 93, 800); word(c, d.short, 17, 128, 15, d.key ? T.hot : T.ink, "left", 100); metaLine(c, d, 17, 147, 105, 12); }
-function medium(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [168, 34], [186, 52], [186, 180]], T.line, 12, 14); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
+function medium(c, w, h, d) { if (d.wide) return wideBoard(c, d); bg(c, w, h, d); track(c, [[-14, 34], [168, 34], [186, 52], [186, 180]], T.line, 12, 14); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
   word(c, d.n, 16, 106, 46, heroInk(d), "left", 150, 800); word(c, d.name, 17, 128, 15, d.key ? T.hot : T.ink, "left", 152); const m = meta(d, 1), full = d.sub && m && wide(c, m, "600 12px system-ui") + 17 + wide(c, d.sub, "700 12px system-ui") > 154, at = 25 + wide(c, d.name, "700 15px system-ui"); if (full && at + 45 < 172) word(c, m, at, 128, 12, T.soft, "left", 172 - at, 600); metaLine(c, full ? { ...d, hit: true } : d, 17, 147, 150, 12, 1);
   d.rows.slice(0, 3).forEach((r, i) => { const y = 66 + i * 33; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); flip(c, d, w - 40, 34, 68); }
 function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [314, 32], [314, 130], [34, 130], [34, 620]], T.line, 12, 26); today(c, d, 32, 30, 280); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, 2); headline(c, d, 97); flip(c, d, 280, 108); stops(c, w, d, 34, pitch > 34 ? 163 : 161, pitch, n); }
+// the wide board of an iPad or a Mac, 742x358, laid into the frame of medium: the next stop over the water at the left, the line runs down between the two halves, the coming stops at its right
+const WIDE = 342 / 742, LIFT = 3.27;
+function wideBoard(c, d) {
+  const w = 742, h = 358, x = 371; c.scale(WIDE, WIDE); c.translate(0, -LIFT); bg(c, w, h, d);
+  c.save(); c.beginPath(); c.rect(-14, -14, x + 14, h + 28); c.clip(); river(c, 365, 206, 152, d, 28, 1.4); c.restore();
+  track(c, [[-14, 34], [x, 34], [x, h + 20]], T.line, 12, 26); today(c, d, 34, 30, 268); nextStop(c, 304, 34, d.cc, d.now); pullIn(c, d, 304, 34);
+  word(c, d.n, 19, 116, 58, heroInk(d), "left", 212, 800); word(c, d.name, 21, 146, 19, d.key ? T.hot : T.ink, "left", 330); metaLine(c, d, 21, 168, 330, 13.5, 1); flip(c, d, 334, 98, 68);
+  stops(c, w, d, x, 68, 36.4, 8);
+}
 function large(c, w, h, d) { bg(c, w, h, d); river(c, w, 280, 78, d); sheet(c, w, d, 4, 34); }
 function tall(c, w, h, d) { bg(c, w, h, d); river(c, w, 446, 108, d); sheet(c, w, d, 8, 37); }
 
 const word = (c, s, x, y, size, color, align = "left", max = 300, weight = 700) => { c.font = `${weight} ${size}px system-ui`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = color; c.fillText(s, x, y, max); };
 const arrow = (c, x, y, dir = 1) => { c.strokeStyle = T.ink; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x - 3 * dir, y - 6); c.lineTo(x + 3 * dir, y); c.lineTo(x - 3 * dir, y + 6); c.stroke(); };
 // 몇 번째 쪽인지: 첫 쪽은 옅게, 넘기면 주황
-const flip = (c, d, x, y, gap = 62) => { if (d.rows.length) { arrow(c, x - gap, y, -1); arrow(c, x, y, 1); if (d.pg) word(c, d.pg.join("/"), x - gap / 2, y + 4.8, 13, d.pg[0] > 1 ? T.hot : T.soft, "center", 42); } };
+const flip = (c, d, x, y, gap = 62) => { if (d.pg) { arrow(c, x - gap, y, -1); arrow(c, x, y, 1); word(c, d.pg.join("/"), x - gap / 2, y + 4.8, 13, d.pg[0] > 1 ? T.hot : T.soft, "center", 42); } };
 const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 const band = (c, p, color, lw, r = 16) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = "butt"; c.lineJoin = "round"; c.beginPath(); c.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) c.arcTo(...p[i], ...p[i + 1], r); c.lineTo(...p.at(-1)); c.stroke(); };
 // the line is cut from thick paper: a soft shadow, its edge to the lower right, then the flat top
@@ -82,7 +91,7 @@ const raised = (c, x, y, r, f) => { const e = r > 12 ? 1.7 : 1.2; c.save(); soft
 // a hole punched in it: the upper rim throws a thin shade
 const punched = (c, x, y, r, f) => { disc(c, x, y, r, T.net && f !== CR ? "#050A17" : "#C9B295"); c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); const q = r > 10 ? 0.45 : 1; disc(c, x + r * 0.1 * q, y + r * 0.24 * q, r, f); c.restore(); };
 const lines = (c, s, size, max) => { c.font = `700 ${size}px system-ui`; if (c.measureText(s).width <= max || !s.includes(" ")) return [s]; let b = null; for (let i = 1; i < s.length; i++) if (s[i] === " ") { const l = [s.slice(0, i), s.slice(i + 1)], k = Math.max(...l.map(t => c.measureText(t).width)); if (!b || k <= b.k) b = { k, l }; } return b.l; };
-const bg = (c, w, h, d) => { T = d.night ? NIGHT : LIGHT; c.fillStyle = T.ground; c.fillRect(-14, 0, w + 28, h + 14); if (T.net) network(c, w, h); };
+const bg = (c, w, h, d) => { T = d.night ? NIGHT : LIGHT; c.fillStyle = T.ground; c.fillRect(-14, -14, w + 28, h + 28); if (T.net) network(c, w, h); };
 // the rest of the night's network, faint, clear of the words
 function network(c, w, h) {
   [[[-14, 13], [w * 0.3, 13], [w * 0.3 + 30, -17]], [[w * 0.52, -14], [w * 0.52 + 27, 13], [w + 14, 13]], [[w - 14, -10], [w - 14, h + 14]]].forEach(p => track(c, p, T.net, 5, 12));
@@ -121,21 +130,23 @@ function surfer(c, P, at, s) {
   limb(2.5, T.ring, -5.2, -2, -5.4, -5.2, -1.6, -6.8); limb(2.5, T.ring, 4.4, -1.8, 4, -5.4, -1.2, -7); limb(3.2, T.ring, -1.2, -7.4, 1, -11); limb(1.8, T.ring, 0.8, -11.2, 5, -9.8, 7.6, -11); limb(1.8, T.ring, 0.6, -11.2, -3.4, -11.4, -5.4, -13.4);
   disc(c, 2.7, -14.6, 2.3, T.ring); c.restore();
 }
-// the river: the higher the water, the more rate decisions in that month (FOMC and the Bank of Korea count double). No numbers: they read as an indicator's value
-function river(c, w, y, h, d) {
+// the river: the month that is on show stands in darker water, its name on a tab. The higher the water, the more rate decisions in that month (FOMC and the Bank of Korea count double). No numbers: they read as an indicator's value
+function river(c, w, y, h, d, x0 = 58, s = h > 90 ? 1.15 : 0.92) {
   if (!d.months.length) return;
-  const x0 = 58, cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 46 - (m.n / top) * (h - (h > 90 ? 54 : 57)), X = i => x0 + cw * (i + 0.5), P = [[-14, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 14, up(d.months.at(-1)) + 3]];
+  const cw = (w - 12 - x0) / d.months.length, top = Math.max(...d.months.map(m => m.n), 1), up = m => y + h - 46 - (m.n / top) * (h - (h > 90 ? 54 : 57)), X = i => x0 + cw * (i + 0.5), P = [[-14, up(d.months[0]) + 4], ...d.months.map((m, i) => [X(i), up(m)]), [w + 14, up(d.months.at(-1)) + 3]];
   c.beginPath(); c.moveTo(-14, y + h + 2); c.lineTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.lineTo(w + 14, y + h + 2); c.closePath(); c.fillStyle = T.river; c.fill();
+  c.save(); c.clip(); c.fillStyle = T.deep; c.fillRect(X(d.sel) - cw / 2, y - 20, cw, h + 40); c.restore();
   c.strokeStyle = T.crest; c.lineWidth = 2; c.beginPath(); c.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = (a[0] + b[0]) / 2; c.bezierCurveTo(m, a[1], m, b[1], b[0], b[1]); } c.stroke();
-  surfer(c, P, x0 + cw * d.surf, h > 90 ? 1.15 : 0.92);
-  d.months.forEach((m, i) => { word(c, m.m, X(i), y + h - (h > 90 ? 17 : 16), 12, T.onRiver, "center", cw - 2, 600); });
+  surfer(c, P, x0 + cw * d.surf, s);
+  d.months.forEach((m, i) => { const at = y + h - (h > 90 ? 17 : 16), on = i === d.sel; if (on) { c.fillStyle = T.onRiver; c.beginPath(); c.roundRect(X(i) - 18, at - 13.4, 36, 18, 9); c.fill(); } word(c, m.m, X(i), at, 12, on ? T.ground : T.onRiver, "center", cw - 2, on ? 800 : 600); });
   // the maker's imprint, in the water at the right edge, in line with the days left
   word(c, MAKER, w - 17, Math.max(Math.max(...d.months.slice(-3).map(up)) + 14, y + h - (h > 90 ? 44 : 36)), 11, T.onRiver, "right", 3 * cw, 600);
 }
 function headline(c, d, y) { word(c, d.n, 16, y, 46, heroInk(d), "left", 112, 800); const l = lines(c, d.name, 16, 174); l.forEach((s, i) => word(c, s, 138, y - (l.length < 2 ? 17 : 24) + i * 18, 16, d.key ? T.hot : T.ink, "left", 148)); metaLine(c, d, 17, y + 19.5, 164, 12.5, 1); }
 
 function places(frame, d) {
-  if (frame === "small") return [{ name: "next", x: 12, y: 40, w: 138, h: 110 }];
-  const x = frame === "medium" ? [204, 287] : [186, 268], y = frame === "medium" ? 12 : 86;
-  return [{ name: "prev", x: x[0], y, w: 44, h: 44 }, { name: "next", x: x[1], y, w: 44, h: 44 }];
+  if (frame === "small") return d.rows.length ? [{ name: "next", x: 12, y: 40, w: 138, h: 110 }] : [];
+  const [x, y] = d.wide ? [[244, 312], 76] : frame === "medium" ? [[204, 287], 12] : [[186, 268], 86], water = d.wide ? [28, 365, 358] : [58, 342, frame === "tall" ? 554 : 358], cw = (water[1] - 12 - water[0]) / 6;
+  const at = [...(d.pg ? [{ name: "prev", x: x[0], y, w: 44, h: 44 }, { name: "next", x: x[1], y, w: 44, h: 44 }] : []), ...(d.wide || frame !== "medium" ? d.months.map((m, i) => ({ name: "pick", index: i, x: water[0] + cw * i, y: water[2] - (d.wide ? 58 : 53), w: cw, h: 45 })) : [])];
+  return d.wide ? at.map(p => ({ ...p, x: p.x * WIDE, y: (p.y - LIFT) * WIDE, w: p.w * WIDE, h: p.h * WIDE })) : at;
 }

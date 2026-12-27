@@ -2,7 +2,7 @@
 const FEED = "https://dktiuqhhujhlxampipat.supabase.co/functions/v1/stockmarket-calendar";
 const DAY = 86400000, HOLD = DAY / 2, OLD = 4 * DAY;   // 나흘 넘게 새 목록을 받지 못하면 "갱신 지연"이라고 알린다
 // 목록에서 쓸 수 있는 줄만 고른다
-const eventsOf = d => (Array.isArray(d?.events) ? d.events : []).filter(e => e && typeof e.day === "string" && typeof e.name === "string").slice(0, 80)
+const eventsOf = d => (Array.isArray(d?.events) ? d.events : []).filter(e => e && typeof e.day === "string" && typeof e.name === "string").slice(0, 140)
   .map(e => ({ day: e.day, when: typeof e.when === "string" ? e.when : "", name: e.name, short: typeof e.short === "string" && e.short ? e.short : e.name, cc: typeof e.cc === "string" ? e.cc : "", kind: typeof e.kind === "string" ? e.kind : "", key: e.key === true, exp: typeof e.exp === "string" ? e.exp : "" }));
 // "1/26~27"의 끝 날. 날짜가 없는 "1월 중"은 시작일과 같다.
 const endOf = e => { const m = /~(?:(\d+)\/)?(\d+)$/.exec(e.when), s = partsOf(e.d); return m ? Math.max(e.d, dayAt(s.year + (m[1] && +m[1] < s.month ? 1 : 0), m[1] ? +m[1] : s.month, +m[2])) : e.d; };
@@ -16,7 +16,7 @@ const view = ctx => {
   // 오늘 일정이 먼저: 오늘 시작한 것, 진행 중인 것 순서. 결과가 나온 일정은 뺀다
   const rest = all.filter(e => e.end >= today && !hitOf(e)).sort((a, b) => Math.max(a.d, today) - Math.max(b.d, today) || (a.d === today ? 0 : 1) - (b.d === today ? 0 : 1) || a.d - b.d);
   const list = hero ? [{ ...hero, when: mine?.when ?? "", hit: hero }, ...rest] : rest, done = results.filter(x => x !== hero);
-  return { today, list, done, rest: hero ? rest : rest.slice(1), from: (rest[0] ?? list[0])?.d, old: ctx.now - at > OLD, months: s.months ?? [], kinds: s.kinds ?? [] };
+  return { today, list, done, next: rest, rest: hero ? rest : rest.slice(1), from: (rest[0] ?? list[0])?.d, old: ctx.now - at > OLD, months: s.months ?? [], kinds: s.kinds ?? [] };
 };
 // 낮 테마는 7시부터 19시까지, 그 밖은 밤 테마
 const hourOf = (ms, zone) => +new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(new Date(ms));
@@ -28,42 +28,49 @@ const span = e => e.when || md(e);
 const dated = e => (/^\d+\/\d+$/.test(span(e)) ? span(e) + " " + "일월화수목금토"[partsOf(e.d).weekday] : span(e));
 
 // 넘긴 쪽은 크기마다 따로, 그날만 기억한다
-const PER = { medium: 3, large: 4, extraLarge: 8 };
+const PER = { medium: 3, large: 4, extraLarge: 8, extraWide: 8 };
 // 국기가 나라를 말해 주니 이름 앞의 나라 글자는 뺀다. 잠금 화면은 국기가 없어 그대로 둔다.
 const LAND = { KR: /^(한국|한) /, US: /^(미국|미) /, JP: /^일본 /, GB: /^영국 /, CN: /^중국 / };
 const bare = (s, cc) => (LAND[cc] ? s.replace(LAND[cc], "") : s);
 const forecast = t => (!t ? "" : /^(인상|동결|인하) \d+%/.test(t) ? t : "예상 " + t);   // 확률은 가장 높은 쪽만: "인상 83%"
 const said = x => (/(인상|동결|인하)$/.exec(x.label ?? "")?.[1] ?? "발표") + " " + x.actual;   // "발표 3.1%", 금리는 "동결 3.25%"
+const monthOf = d => { const p = partsOf(d); return p.year + "-" + String(p.month).padStart(2, "0"); };   // "2027-01"
 const rowsOf = v => [
   ...v.done.map(x => ({ date: partsOf(x.d).month + "/" + partsOf(x.d).n, cc: x.cc, name: bare(x.name, x.cc), short: bare(x.short, x.cc), dn: "", key: x.key, note: forecast(x.expected), value: said(x), hit: true, now: false })),
-  ...v.rest.map(e => ({ date: md(e), cc: e.cc, name: bare(e.name, e.cc), short: bare(e.short, e.cc), dn: dn(e, v), key: e.key, note: forecast(e.exp), hit: false, now: e.d <= v.today }))];
+  ...v.rest.map(e => ({ date: md(e), cc: e.cc, name: bare(e.name, e.cc), short: bare(e.short, e.cc), dn: dn(e, v), key: e.key, note: forecast(e.exp), hit: false, now: e.d <= v.today, m: monthOf(Math.max(e.d, v.today)) }))];
 const pagesOf = (v, f) => Math.max(1, f === "small" ? v.list.length : Math.ceil(rowsOf(v).length / (PER[f] ?? 4)));
-const pageOf = (ctx, v) => { const p = ctx.state.pages?.[ctx.family]; return p && p[1] === v.today ? Math.min(p[0], pagesOf(v, ctx.family) - 1) : 0; };
-const turn = (ctx, by) => { const v = view(ctx), n = pagesOf(v, ctx.family); ctx.state.pages = { ...(ctx.state.pages ?? {}), [ctx.family]: [(pageOf(ctx, v) + by + n) % n, v.today] }; };
+const SAY = ["1월 일정 보기", "2월 일정 보기", "3월 일정 보기", "4월 일정 보기", "5월 일정 보기", "6월 일정 보기", "7월 일정 보기", "8월 일정 보기", "9월 일정 보기", "10월 일정 보기", "11월 일정 보기", "12월 일정 보기"];
+// 물결에서 누른 달: 그 달 일정만 보여 준다. 10분이 지나거나 이번 달을 누르면 다음 일정으로 돌아온다
+const PICK = 600000;
+const picked = (ctx, v) => { const p = ctx.state.picks?.[ctx.family]; return p && ctx.now < p[1] + PICK && v.from !== undefined && sixMonths(v).slice(1).some(m => m.k === p[0]) ? p[0] : ""; };
+const shown = ctx => { const v = view(ctx), k = picked(ctx, v); if (!k) return { v: { ...v, rest: v.rest.slice(0, 80) }, all: v, k }; const l = v.next.filter(e => monthOf(Math.max(e.d, v.today)) === k); return { v: { ...v, list: l, rest: l.slice(1), done: [] }, all: v, k }; };
+const pageOf = (ctx, v, k) => { const p = ctx.state.pages?.[ctx.family]; return p && p[1] === v.today && (p[2] ?? "") === k ? Math.min(p[0], pagesOf(v, ctx.family) - 1) : 0; };
+const turn = (ctx, by) => { const { v, k } = shown(ctx), n = pagesOf(v, ctx.family); ctx.state.pages = { ...(ctx.state.pages ?? {}), [ctx.family]: [(pageOf(ctx, v, k) + by + n) % n, v.today, k] }; };
 
 // 앞으로 6달의 물결 높이. 서버가 보낸 값이 있으면 그 값을, 없으면 목록에서 센 값을 쓴다.
 const rate = l => l.filter(e => e.kind === "통화정책").reduce((a, e) => a + (e.key ? 2 : 1), 0);   // 물결 높이: 금리 회의 수. FOMC와 금통위는 두 배
 const sixMonths = v => {
   const first = partsOf(Math.max(v.from, v.today)), counted = new Map(v.months.map(m => [m.month, m]));
   return Array.from({ length: 6 }, (_, i) => { const p = partsOf(dayAt(first.year, first.month + i, 1)), c = counted.get(p.year + "-" + String(p.month).padStart(2, "0")), mine = v.list.filter(e => partsOf(e.d).year === p.year && partsOf(e.d).month === p.month);
-    return { m: p.month + "월", n: c ? c.n : rate(mine), key: c ? c.key : mine.some(e => e.key) }; });
+    return { k: p.year + "-" + String(p.month).padStart(2, "0"), m: p.month + "월", n: c ? c.n : rate(mine), key: c ? c.key : mine.some(e => e.key) }; });
 };
 // 서퍼의 자리: 물결의 첫 달에서 오늘이 며칠쯤인지(0은 1일, 1은 말일). 이번 달 일정이 다 끝나 다음 달부터 보이면 맨 앞에 선다
 const surfOf = v => { const p = partsOf(v.today), q = partsOf(Math.max(v.from, v.today)); return p.month === q.month && p.year === q.year ? (p.n - 0.5) / (dayAt(p.year, p.month + 1, 1) - dayAt(p.year, p.month, 1)) : 0; };
 const heroOf = (e, v) => ({ cc: e.cc, name: bare(e.name, e.cc), short: bare(e.short, e.cc), key: e.key, kind: e.kind, when: dated(e), span: span(e), left: Math.max(0, e.d - v.today), now: e.d <= v.today, ...(e.hit ? { n: e.hit.actual, hit: true, label: !e.hit.label || e.name.includes(e.hit.label) ? "발표" : e.hit.label, sub: forecast(e.hit.expected) } : { n: dn(e, v), hit: false, sub: forecast(e.exp) }) });
 const boardOf = ctx => {
-  const v = view(ctx), f = ctx.family, page = pageOf(ctx, v), e = v.list[f === "small" ? page : 0], late = v.old ? "갱신 지연" : "";
-  if (!e) return { night: isNight(ctx), n: "—", left: 0, span: "", cc: "", sub: "", name: ctx.state.got ? "남은 일정 없음" : "일정 준비 중", short: ctx.state.got ? "남은 일정 없음" : "일정 준비 중", when: "", kind: "", key: false, title: late || "시장 일정", rows: [], months: [], kinds: [] };
-  const rows = rowsOf(v), per = PER[f] ?? 4;
-  return { night: isNight(ctx), ...heroOf(e, v), title: late || (f === "small" && page ? "이후 일정" : "다음 일정"), pg: f !== "small" && pagesOf(v, f) > 1 ? [page + 1, pagesOf(v, f)] : null,
-    rows: f === "small" ? (v.list.length > 1 ? [v.list[(page + 1) % v.list.length]].map(n => ({ cc: n.cc, now: n.d <= v.today })) : []) : rows.slice(page * per, page * per + per), months: sixMonths(v), surf: surfOf(v), kinds: [...v.kinds].sort((a, b) => b.n - a.n).slice(0, 6) };
+  const { v, all, k } = shown(ctx), f = ctx.family, page = pageOf(ctx, v, k), e = v.list[f === "small" ? page : 0], late = v.old ? "갱신 지연" : "", night = isNight(ctx), wide = f === "extraWide";
+  const months = all.from === undefined ? [] : sixMonths(all), sel = i => Math.max(0, months.findIndex(m => m.k === i)), water = { wide, months, surf: months.length ? surfOf(all) : 0 };
+  if (!e) { const none = k ? +k.slice(5) + "월 일정 없음" : ctx.state.got ? "남은 일정 없음" : "일정 준비 중"; return { night, ...water, sel: sel(k), n: "—", left: 0, span: "", cc: "", sub: "", name: none, short: none, when: "", kind: "", key: false, title: late || "시장 일정", rows: [], pg: null }; }
+  const rows = rowsOf(v), per = PER[f] ?? 4, part = f === "small" ? (v.list.length > 1 ? [v.list[(page + 1) % v.list.length]].map(n => ({ cc: n.cc, now: n.d <= v.today })) : []) : rows.slice(page * per, page * per + per);
+  // 표시된 달: 누른 달, 아니면 지금 보고 있는 쪽의 달
+  return { night, ...heroOf(e, v), ...water, sel: sel(k || (page ? part.find(r => r.m)?.m : "")), title: late || (f === "small" && page ? "이후 일정" : "다음 일정"), pg: f !== "small" && pagesOf(v, f) > 1 ? [page + 1, pagesOf(v, f)] : null, rows: part };
 };
 
 widget = {
   layout: 2,
-  initialState: { events: [], done: [], months: [], kinds: [], at: null, got: false, pages: null },
+  initialState: { events: [], done: [], months: [], kinds: [], at: null, got: false, pages: null, picks: null },
   refreshMinutes: 60,
-  leftOut: { small: ["prev"] },
+  leftOut: { small: ["prev", "pick"], medium: ["pick"] },
   async load(ctx) {
     // 일정 서버(읽기 전용)에서 받는다. 연결이 안 되면 지난번에 받은 목록을 쓴다
     let d = null, fault = null;
@@ -75,26 +82,32 @@ widget = {
       storage.set("last", d);
     } catch (e) { fault = e; d = storage.get("last", null); }
     // data.json은 내가 따로 넣은 일정. 날짜와 이름이 서버 일정과 같으면 내 것이 이긴다
-    const mine = storage.get("data", null), own = eventsOf(mine), id = e => e.day + e.name, had = new Set(eventsOf(d).map(id)), taken = new Set(own.map(id));
+    const mine = storage.get("data", null), own = eventsOf(mine), last = mine?.months?.length ? own.at(-1)?.day ?? "" : "", id = e => e.day + e.name, had = new Set(eventsOf(d).map(id)), taken = new Set(own.map(id));
     if (!d && !own.length) throw fault;
     const str = x => (typeof x === "string" ? x : ""), list = x => (Array.isArray(x) ? x : []);
-    ctx.state.at = str(d?.at) || str(mine?.at) || null;
-    ctx.state.events = [...own, ...eventsOf(d).filter(e => !taken.has(id(e)))].slice(0, 100);
+    ctx.state.at = (mine?.months?.length && str(mine.at)) || str(d?.at) || str(mine?.at) || null;
+    ctx.state.events = [...own, ...eventsOf(d).filter(e => e.day >= last && !taken.has(id(e)))].slice(0, 160);
     ctx.state.months = list(d?.months).filter(m => m && typeof m.month === "string" && typeof m.n === "number").slice(0, 12).map(m => { const more = own.filter(e => !had.has(id(e)) && e.day.startsWith(m.month)); return { month: m.month, n: m.n + rate(more), key: m.key === true || more.some(e => e.key) }; });
     const done = [...list(mine?.done), ...list(d?.done)].filter(x => x && typeof x.day === "string" && typeof x.name === "string" && typeof x.actual === "string" && x.actual);
     ctx.state.done = done.filter((x, i) => done.findIndex(y => id(y) === id(x)) === i).slice(0, 10)
       .map(x => ({ day: x.day, out: str(x.out), when: "", name: x.name, short: str(x.short) || x.name, cc: str(x.cc), kind: str(x.kind), key: x.key === true, label: str(x.label), actual: x.actual, expected: str(x.expected), verdict: str(x.verdict) }));
     ctx.state.got = true;
   },
-  actions: { next(ctx) { turn(ctx, 1); }, prev(ctx) { turn(ctx, -1); } },
+  actions: {
+    next(ctx) { turn(ctx, 1); }, prev(ctx) { turn(ctx, -1); },
+    pick(ctx, args) { const f = ctx.family, v = view(ctx), now = picked(ctx, v), back = v.from === undefined || args?.m === now || args?.m === sixMonths(v)[0].k; ctx.state.picks = { ...(ctx.state.picks ?? {}), [f]: back ? null : [args?.m, ctx.now] }; ctx.state.pages = { ...(ctx.state.pages ?? {}), [f]: null }; },
+  },
   // 자정마다 다음 날로, 7시와 19시에 낮과 밤으로 넘어간다. 자료가 오래되는 순간에도 한 장.
-  timeline(ctx) { const stale = Date.parse(ctx.state.at ?? "") + OLD; const mids = midnights(ctx.now), H = 3600000, turns = [mids[0].at - 24 * H, ...mids.map(m => m.at)].flatMap(m => [m + 7 * H, m + 19 * H]).filter(t => t > ctx.now && t < mids.at(-1).at).map(at => ({ at, state: {} })); return [...mids, ...turns, ...[stale, ...(ctx.state.done ?? []).flatMap(x => [Date.parse(x.out ?? ""), Date.parse(x.out ?? "") + HOLD])].filter(t => t > ctx.now).map(at => ({ at, state: {} }))].sort((a, b) => a.at - b.at); },
+  timeline(ctx) { const stale = Date.parse(ctx.state.at ?? "") + OLD; const mids = midnights(ctx.now), H = 3600000, turns = [mids[0].at - 24 * H, ...mids.map(m => m.at)].flatMap(m => [m + 7 * H, m + 19 * H]).filter(t => t > ctx.now && t < mids.at(-1).at).map(at => ({ at, state: {} })); return [...mids, ...turns, ...[stale, ...(ctx.state.done ?? []).flatMap(x => [Date.parse(x.out ?? ""), Date.parse(x.out ?? "") + HOLD]), ...Object.values(ctx.state.picks ?? {}).map(p => (p ? p[1] + PICK : NaN))].filter(t => t > ctx.now).map(at => ({ at, state: {} }))].sort((a, b) => a.at - b.at); },
   render(ctx) {
     const d = boardOf(ctx);
     return ZStack({ align: "topLeading", fullBleed: true, containerBackground: d.night ? "#101B33" : GROUND },
       Canvas({ key: JSON.stringify(d), label: "시장 일정판" }, (c, w, h) => picture(c, w, h, d)),
-      d.rows.length ? places(ctx, d).map(({ name, offset, width, height }) => Button({ action: name, label: name === "next" ? "다음 일정으로 넘기기" : "앞 일정으로 넘기기", offset }, Rectangle({ fill: "clear", width, height }))) : null);
+      places(ctx, d).map(({ name, index, offset, width, height }) => name === "pick" ? Button({ action: "pick", args: { m: d.months[index].k }, label: index === d.sel ? "지금 보는 달" : SAY[d.months[index].k.slice(5) - 1], offset }, Rectangle({ fill: "clear", width, height }))
+        : Button({ action: name, label: name === "next" ? "다음 일정으로 넘기기" : "앞 일정으로 넘기기", offset }, Rectangle({ fill: "clear", width, height }))));
   },
+  // 아이패드와 맥의 가로로 넓은 크기
+  extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => { const v = view(ctx), e = v.list[0]; return VStack({ spacing: 0 }, Text(e ? (e.hit ? "발표" : "다음") : "일정", { font: 13, color: "secondary", lineLimit: 1 }), Text(e ? big(e, v) : "없음", { font: 17, weight: "bold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const v = view(ctx), e = v.list[0];
