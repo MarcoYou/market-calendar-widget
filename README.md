@@ -13,7 +13,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/hero-dark.png">
-  <img alt="위젯 모음: 작은 크기, 중간 크기, 큰 크기, 아주 큰 크기, 잠금 화면, 낮 테마와 밤 테마. 다음 일정까지 남은 날이 지하철 노선도로 보인다" src="images/hero-light.png">
+  <img alt="위젯 모음: 작은 크기, 중간 크기, 큰 크기, 아주 큰 크기, 잠금 화면, 낮 테마와 밤 테마. 아주 큰 크기는 핸드폰 홈 화면에 놓인 모습이다. 다음 일정까지 남은 날이 지하철 노선도로 보인다" src="images/hero-light.png">
 </picture>
 
 <p align="center"><sub>실제 일정을 2027년 1월 4일 기준으로 그린 그림입니다(일부 칸은 다른 날). 예상치는 2026년 12월 27일 추정치입니다. 노선 두께는 실제 위젯보다 조금 강조했습니다.</sub></p>
