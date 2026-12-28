@@ -73,20 +73,30 @@ const boardOf = ctx => {
 const spoken = d => ["시장 일정", d.late, d.name, d.hit ? "발표 " + d.n : d.n, d.when, d.sub, ...d.rows.map(r => [r.date, r.short, r.dn, r.value, r.note].filter(Boolean).join(" ")), d.pages > 1 && d.rows.length ? d.page + 1 + "/" + d.pages + "쪽" : "", ...d.months.map((m, i) => m.m + (i === d.sel ? " 선택됨" : "") + (m.n ? " 금리 회의" : ""))].filter(Boolean).join(", ").slice(0, 295);
 const turn = (ctx, a, by) => { ctx.state.pages = { ...(ctx.state.pages ?? {}), [a.f]: [(a.page + by + a.pages) % a.pages, a.day, a.k ?? ""] }; };
 
+// 접속한 위젯 수를 세는 표시. 그날(한국 시각) 처음이면 day, 그 주 처음이면 week, 새로 설치했으면 new를 주소 끝에 붙인다. 누구인지 알 수 있는 값은 만들지도 보내지도 않는다
+const firstOf = ctx => {
+  const day = Math.floor((ctx.now + 9 * 3600000) / DAY), week = Math.floor((day + 3) / 7), seen = storage.get("seen", null), had = seen ?? (storage.get("last", null) ? [0, 0] : null);
+  if (ctx.isPreview && !had) storage.set("seen", [-1, -1]);   // 미리보기는 세지 않고, 아직 새 설치로 남겨 둔다
+  if (ctx.isPreview || had?.[0] === day) return { url: FEED, undo() {} };
+  storage.set("seen", [day, week]);   // 크기가 다른 위젯이 동시에 받아도 한 번만 세도록 먼저 적고, 실패하면 되돌린다
+  return { url: FEED + "?first=" + ["day", had?.[1] !== week && "week", !(had?.[0] >= 0) && "new"].filter(Boolean).join("-"), undo() { if (seen) storage.set("seen", seen); else storage.remove("seen"); } };
+};
+
 widget = {
   initialState: { events: [], done: [], months: [], kinds: [], at: null, got: false, pages: null, picks: null },
   refreshMinutes: 60,
   leftOut: { small: ["prev", "pick"], tall: ["prev", "pick"], wide: ["prev", "pick"] },
   async load(ctx) {
     // 일정 서버(읽기 전용)에서 받는다. 연결이 안 되면 지난번에 받은 목록을 쓴다
+    const first = firstOf(ctx);
     let d = null, fault = null;
     try {
-      const r = await fetch(FEED);
+      const r = await fetch(first.url);
       if (!r.ok) throw new Error("일정 서버 응답 " + r.status);
       d = await r.json();
       if (!d || !Array.isArray(d.events) || !d.events.length) throw new Error("일정 서버 형식");
       storage.set("last", d);
-    } catch (e) { fault = e; d = storage.get("last", null); }
+    } catch (e) { first.undo(); fault = e; d = storage.get("last", null); }
     // data.json은 내가 따로 넣은 일정. 날짜와 이름이 서버 일정과 같으면 내 것이 이긴다
     const mine = storage.get("data", null), own = eventsOf(mine), last = mine?.months?.length ? own.at(-1)?.day ?? "" : "", id = e => e.day + e.name, had = new Set(eventsOf(d).map(id)), taken = new Set(own.map(id));
     if (!d && !own.length) throw fault;
