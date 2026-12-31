@@ -78,8 +78,8 @@ function tall(c, w, h, d) { bg(c, w, h, d); river(c, w, 446, 108, d); sheet(c, w
 
 const word = (c, s, x, y, size, color, align = "left", max = 300, weight = 700) => { c.font = `${weight} ${size}px system-ui`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = color; c.fillText(s, x, y, max); };
 const arrow = (c, x, y, dir = 1) => { c.strokeStyle = T.ink; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x - 3 * dir, y - 6); c.lineTo(x + 3 * dir, y); c.lineTo(x - 3 * dir, y + 6); c.stroke(); };
-// 몇 번째 쪽인지: 첫 쪽은 옅게, 넘기면 주황
-const flip = (c, d, x, y, gap = 62) => { if (d.pg) { arrow(c, x - gap, y, -1); arrow(c, x, y, 1); word(c, d.pg.join("/"), x - gap / 2, y + 4.8, 13, d.pg[0] > 1 ? T.hot : T.soft, "center", 42); } };
+// 몇 번째 쪽인지: 첫 쪽은 옅게, 넘기면 주황. 지난 발표 쪽은 "지난"
+const flip = (c, d, x, y, gap = 62) => { if (d.pg) { arrow(c, x - gap, y, -1); arrow(c, x, y, 1); word(c, d.pg.join("/"), x - gap / 2, y + 4.8, 13, d.pg.length < 2 || d.pg[0] > 1 ? T.hot : T.soft, "center", 42); } };
 const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 const band = (c, p, color, lw, r = 16) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = "butt"; c.lineJoin = "round"; c.beginPath(); c.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) c.arcTo(...p[i], ...p[i + 1], r); c.lineTo(...p.at(-1)); c.stroke(); };
 // the line is cut from thick paper: a soft shadow, its edge to the lower right, then the flat top
@@ -105,9 +105,9 @@ const meta = (d, long) => (d.sub ? (d.hit || (!long && (d.span + d.sub).length >
 const pill = (c, t, x, y, max, size = 12) => { if (!t) return; const h = size + 3, p = 6; c.font = `700 ${size}px system-ui`; const over = () => c.measureText(t).width + 2 * p > max + 4; if (over()) t = t.replace(" · ", " "); if (over()) t = t.replace(/^예상 (?=.*[가-힣])/, ""); if (over()) t = t.replace(/^(\S+ \d+%) .+$/, "$1"); const w = Math.min(max, c.measureText(t).width + 2 * p); c.fillStyle = T.chip; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.fill(); word(c, t, x + w / 2, y + size * 0.36, size, T.chipInk, "center", w - 5); };
 const wide = (c, t, f) => { c.font = f; return c.measureText(t).width; };
 // the second line of a stop: what came out, then the forecast. Too long for its column, it starts under the date or the flag (x0)
-const result = (c, r, x, y, max, x0 = []) => { const v = r.hit ? wide(c, r.value, "800 12.5px system-ui") + 6 : 0, need = v + (r.note ? wide(c, r.note, "700 12px system-ui") + 12 : 0), end = x + max, left = [x, ...x0].find(at => end - at + (r.hit ? 4 : 14) >= need) ?? x0.at(-1) ?? x; if (r.hit) word(c, r.value, left, y + 4.5, 12.5, T.hot, "left", end - left, 800); pill(c, r.note, left + v, y, end - left - v); };
+const result = (c, r, x, y, max, x0 = []) => { const v = r.hit ? wide(c, r.value, "800 12.5px system-ui") + 6 : 0, need = v + (r.note ? wide(c, r.note, "700 12px system-ui") + 12 : 0), end = x + max, left = [x, ...x0].find(at => end - at + (r.hit ? 4 : 8) >= need) ?? x0.at(-1) ?? x; if (r.hit) word(c, r.value, left, y + 4.5, 12.5, T.hot, "left", end - left, 800); pill(c, r.note, left + v, y, end - left - v); };
 // the date of the big event, and its forecast chip after it
-const metaLine = (c, d, x, y, max, size, long) => { const m = meta(d, long); if (m) { word(c, m, x, y, size, T.soft, "left", max, 600); c.font = `600 ${size}px system-ui`; } const a = m ? Math.min(max, c.measureText(m).width) + 7 : 0; pill(c, d.sub, x + a, y - size * 0.36, max - a); };
+const metaLine = (c, d, x, y, max, size, long) => { if (d.gist) return word(c, wide(c, d.gist, `700 ${size}px system-ui`) > max * 1.08 ? d.gist.split("·")[0] : d.gist, x, y, size, T.ink, "left", max); const m = meta(d, long); if (m) { word(c, m, x, y, size, T.soft, "left", max, 600); c.font = `600 ${size}px system-ui`; } const a = m ? Math.min(max, c.measureText(m).width) + 7 : 0; pill(c, d.sub, x + a, y - size * 0.36, max - a); };
 function stops(c, w, d, x, y, pitch, n) {
   d.rows.slice(0, n).forEach((r, i) => { const cy = y + i * pitch, up = r.note || r.hit ? (pitch > 34 ? -6 : -5) : 0;
     dotStop(c, x, cy, r.now); chip(c, x + 25, cy + up, 12, r.cc);

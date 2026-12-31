@@ -17,7 +17,7 @@ const lines = (c, s, size, max) => { c.font = `700 ${size}px system-ui`; if (c.m
 // an arrow in a thin ring, so that a finger sees a button
 const knob = (c, x, y, dir) => { c.strokeStyle = T.soft; c.lineWidth = 1.7; c.beginPath(); c.arc(x, y, 14, 0, 7); c.stroke(); c.save(); c.translate(x, y); c.scale(0.88, 0.88); arrow(c, 0.6 * dir, 0, dir); c.restore(); };
 // which page this is: soft on the first, orange once turned
-const count = (c, d, x, y) => word(c, d.page + 1 + "/" + d.pages, x, y + 4.4, 12.5, d.page ? T.hot : T.soft, "center", 38);
+const count = (c, d, x, y) => word(c, d.page === d.own ? "지난" : d.page + 1 + "/" + d.own, x, y + 4.4, 12.5, d.page ? T.hot : T.soft, "center", 38);
 const flip = (c, d, x, y, gap) => { if (d.pages > 1) { knob(c, x - gap, y, -1); knob(c, x, y, 1); count(c, d, x - gap / 2, y); } };
 const bg = (c, w, h, d) => { T = d.night ? NIGHT : LIGHT; c.fillStyle = T.ground; c.fillRect(-44, -44, w + 88, h + 88); if (T.net) network(c, w, h); };
 // the rest of the night's network, faint, clear of the words
