@@ -53,8 +53,8 @@ const todayStop = (c, x, y, tilt) => {
 };
 // the same train seen from the front and above, for where the line runs down: the long roof behind, the face toward us
 const hull = (c, d) => { c.beginPath(); c.moveTo(-5, -16 + d); c.lineTo(5, -16 + d); c.quadraticCurveTo(7.2, -16 + d, 7.3, -13.6 + d); c.lineTo(8, 9.4 + d); c.quadraticCurveTo(8, 12.9 + d, 4.6, 13 + d); c.lineTo(-4.6, 13 + d); c.quadraticCurveTo(-8, 12.9 + d, -8, 9.4 + d); c.lineTo(-7.3, -13.6 + d); c.quadraticCurveTo(-7.2, -16 + d, -5, -16 + d); c.closePath(); };
-const frontTrain = (c, x, y, turn = 0) => {
-  const night = !!T.net, [rim, top, low, edge, glass, shine, stripe] = TRAIN[night ? "night" : "day"], box = (x0, y0, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fill(); }; c.save(); c.translate(x, y); c.rotate(turn);
+const frontTrain = (c, x, y, turn = 0, k = 1) => {
+  const night = !!T.net, [rim, top, low, edge, glass, shine, stripe] = TRAIN[night ? "night" : "day"], box = (x0, y0, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fill(); }; c.save(); c.translate(x, y); c.rotate(turn); c.scale(k, k);
   c.fillStyle = edge; hull(c, 2); c.fill(); c.fillStyle = edge; hull(c, 1); c.fill(); c.fillStyle = night ? "#EADBC4" : "#3A2820"; hull(c, 0); c.fill();
   // the roof: a walkway with its vents; stripes along both sides
   c.save(); hull(c, 0); c.clip(); c.fillStyle = stripe; c.fillRect(-8, -16, 1.9, 17); c.fillRect(6.1, -16, 1.9, 17); [-13.4, -8.4, -3.4].forEach(t => box(-3.4, t, 6.8, 3.2, 1, night ? "#C6B598" : "#1A0F0A"));
@@ -65,7 +65,9 @@ const frontTrain = (c, x, y, turn = 0) => {
   [-5.2, 5.2].forEach(p => disc(c, p, 10.4, 1.35, "#FFC94D")); c.restore();
 };
 // on the day itself the train comes in just before the flag: from the side on a level line, from the front where the line runs down
-const pullIn = (c, d, x, y, at) => { if (d.dday && !d.hit) at ? frontTrain(c, ...at) : todayStop(c, x - 22, y, 0); };
+const pullIn = (c, d, x, y, at) => { if (d.dday && d.gone === undefined) at ? frontTrain(c, ...at) : todayStop(c, x - 22, y, 0); };
+// on the page of past results the train stands between what is out and what comes next: gone counts the results below the big stop
+const stand = (c, d, x, y, pitch, at) => { if (d.gone !== undefined) frontTrain(c, ...(d.gone ? [x, y + (d.gone - 0.5) * pitch, 0] : at), 0.85); };
 // the small country tag in the list
 const chip = (c, x, y, code) => { const s = letters(code); if (!s) return; const w = s.length > 1 ? 30 : 20; c.fillStyle = T.tag; c.beginPath(); c.roundRect(x - w / 2, y - 9, w, 18, 5); c.fill(); word(c, s, x, y + 4.7, 13, T.tagInk, "center", w - 3, 800); };
 const MAKER = "created by 유건호";
@@ -92,23 +94,26 @@ function small(c, w, h, d) {
   word(c, d.n, 16, h - 55, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, h - 16, 110);
 }
 function wide(c, w, h, d) {
-  bg(c, w, h, d); const X = 171, last = d.rows[2], foot = last?.note || last?.hit ? 34 : 24, gap = Math.min(40, (h - 68 - foot) / 2), y0 = h - foot - 2 * gap;
+  bg(c, w, h, d); const X = 171, last = d.rows[2], roomy = (h - 102) / 2 > 34, foot = roomy && (last?.note || last?.hit) ? 34 : 24, gap = Math.min(40, (h - 68 - foot) / 2), y0 = h - foot - 2 * gap;
   track(c, [[-44, 34], [X - 18, 34], [X, 52], [X, h + 44]], T.line, 12, 14); today(c, d, 34, 28, 79); nextStop(c, 110, 34, d.cc, d.dday); pullIn(c, d, 110, 34); flip(c, d, w - 34, 34, 70);
   word(c, d.n, 16, h - 56, 44, heroInk(d), "left", 145, 800); word(c, d.name, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 145); metaLine(c, d, 17, h - 15, 145, 1);
-  d.rows.slice(0, 3).forEach((r, i) => { const y = y0 + i * gap, more = r.hit || (r.note && gap > 34), up = more ? -8 : 0; dotStop(c, X, y, r.now); chip(c, 195.5, y + up, r.cc); word(c, r.date, 210, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 248, y + 5 + up, wide_(c, r.short, "700 14px sans-serif") > w - 264 ? 13 : 14, r.key ? T.hot : T.ink, "left", w - 264); if (more) result(c, r, 187, y + 9.5, w - 16 - 187); });
+  d.rows.slice(0, 3).forEach((r, i) => { const y = y0 + i * gap, more = roomy && (r.hit || r.note), nw = wide_(c, r.short, "700 13px sans-serif"), val = !more && r.hit ? r.value.replace(/^발표 /, "").replace("공개", "") : "", up = more ? -8 : 0; dotStop(c, X, y, r.now); chip(c, 195.5, y + up, r.cc); word(c, r.date, 210, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 248, y + 5 + up, wide_(c, r.short, "700 14px sans-serif") > w - 264 ? 13 : 14, r.key ? T.hot : T.ink, "left", w - 264); if (more) result(c, r, 187, y + 9.5, w - 16 - 187); if (val) word(c, val, 248 + Math.min(nw, 48) + 4, y + 5, 12.5, T.hot, "left", w - 10 - 252 - Math.min(nw, 48), 800); });
+  stand(c, d, X, y0, gap, [X - 9, 43, -0.79]);
 }
 // small's stop on top, then the line turns back and runs down the later ones
 function tall(c, w, h, d) {
   bg(c, w, h, d); const X = 136, Y = 190, n = d.rows.length, gap = n > 1 ? Math.min(44, (h - 26 - 222) / (n - 1)) : 0;
-  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y - 14], [X - 14, Y], [40, Y], [26, Y + 14], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, [X - 11.5, 57.5, -0.79]); if (d.pages > 1) { knob(c, w - 27, 27, 1); count(c, d, w - 32, 205); }
+  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y - 24], [X - 24, Y], [50, Y], [26, Y + 24], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, [X - 11.5, 57.5, -0.79]); if (d.pages > 1) { knob(c, w - 27, 27, 1); count(c, d, w - 32, 205); }
   word(c, d.n, 16, 112, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, 134, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, 153, 108);
   d.rows.forEach((r, i) => { const y = 224 + i * gap; dotStop(c, 26, y, r.now); word(c, r.date, 41, y + 5, 13, T.date, "left", 35, 800); word(c, r.short, 79, y + 5, 14, r.key ? T.hot : T.ink, "left", w - 16 - 79); });
+  stand(c, d, 26, 224, gap, [38, 202, 0.79]);
 }
 function large(c, w, h, d) {
-  bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 98 - 161) / (n - 1)) : 0;
-  track(c, [[-44, 32], [276, 32], [312, 68], [312, 114], [296, 130], [50, 130], [34, 146], [34, h + 44]], T.line, 12, 12); today(c, d, 32, 28, 274, 13); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, [297.5, 53.5, -0.79]); flip(c, d, 278, 107, 70);
+  bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 98 - 166) / (n - 1)) : 0;
+  track(c, [[-44, 32], [288, 32], [312, 56], [312, 106], [288, 130], [58, 130], [34, 154], [34, h + 44]], T.line, 12, 12); today(c, d, 32, 28, 284, 9); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, [305, 49, -0.79]); flip(c, d, 270, 107, 70);
   word(c, d.n, 16, 97, 45, heroInk(d), "left", 108, 800); const l = lines(c, d.name, 16, 161); l.forEach((s, i) => word(c, s, 136, 97 - (l.length < 2 ? 17 : 29) + i * 18, 16, d.key ? T.hot : T.ink, "left", 147)); metaLine(c, d, 17, 117, 176, 1);
-  d.rows.forEach((r, i) => { const y = 161 + i * gap, up = r.note || r.hit ? -6 : 0; dotStop(c, 34, y, r.now); chip(c, 59, y + up, r.cc); word(c, r.date, 75, y + 5 + up, 13.5, T.date, "left", 38, 800); word(c, wide_(c, r.name, "700 14px sans-serif") > 1.08 * (w - 64 - 118) ? r.name.replace(/ \([^)]*\)$/, "") : r.name, 118, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 64 - 118); if (r.note || r.hit) result(c, r, 117, y + 12, 165); word(c, r.dn, w - 17, y + 5, 13, T.soft, "right", 44, 600); });
+  d.rows.forEach((r, i) => { const y = 166 + i * gap, up = r.note || r.hit ? -6 : 0; dotStop(c, 34, y, r.now); chip(c, 59, y + up, r.cc); word(c, r.date, 75, y + 5 + up, 13.5, T.date, "left", 38, 800); word(c, wide_(c, r.name, "700 14px sans-serif") > 1.08 * (w - 64 - 118) ? r.name.replace(/ \([^)]*\)$/, "") : r.name, 118, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 64 - 118); if (r.note || r.hit) result(c, r, 117, y + 12, 165); word(c, r.dn, w - 17, y + 5, 13, T.soft, "right", 44, 600); });
+  stand(c, d, 34, 166, gap, [46, 142, 0.79]);
 }
 function flat(c, w, h, d) {
   bg(c, w, h, d); track(c, [[-44, 22], [w / 2, 22], [w + 44, 22]], T.line, 10); nextStop(c, 150, 24, d.cc, d.dday); pullIn(c, d, 150, 23); if (d.left > 0) { const x = 26 + 88 * (1 - (Math.min(14, Math.max(1, d.left)) - 1) / 13); todayStop(c, x, 22); }
@@ -146,6 +151,6 @@ function places(frame, w, h, d) {
   if (d.pages < 2) return water;
   if (frame === "small" || frame === "tall") return [{ name: "next", x: w - 58, y: 10, w: 48, h: 48 }];
   if (frame === "flat") return [{ name: "next", x: w - 58, y: 38, w: 48, h: 48 }];
-  const [x, y] = frame === "wide" ? [w - 58, 10] : [254, 84];
+  const [x, y] = frame === "wide" ? [w - 58, 10] : [246, 84];
   return [{ name: "next", x, y, w: 48, h: 48 }, { name: "prev", x: x - 70, y, w: 48, h: 48 }, ...water];
 }

@@ -75,7 +75,7 @@ const boardOf = ctx => {
   const water = { months, surf: months.length ? surfOf(all) : 0, sel: Math.max(0, months.findIndex(m => m.k === (k || (page && !past ? part.find(r => r.m)?.m : "")))) };
   if (!e) return { d: { ...EMPTY, ...water, night, late, name: none, short: none, pages: 1 }, f, page: 0, v, k };
   const h = heroOf(e, v);
-  return { d: { ...h, ...water, label: (h.label ?? "").replace("전산업생산", "생산"), night, late, pages, own, page, rows: part }, f, page, v, k };
+  return { d: { ...h, ...water, label: (h.label ?? "").replace("전산업생산", "생산"), night, late, pages, own, page, rows: part, ...(past ? { gone: part.filter(r => r.hit).length } : {}) }, f, page, v, k };
 };
 const spoken = d => ["시장 일정", d.late, d.name, d.hit ? "발표 " + d.n : d.n, d.when, d.sub, ...d.rows.map(r => [r.date, r.short, r.dn, r.value, r.note].filter(Boolean).join(" ")), d.pages > 1 && d.rows.length ? (d.page === d.own ? "지난 발표" : d.page + 1 + "/" + d.own + "쪽") : "", ...d.months.map((m, i) => m.m + (i === d.sel ? " 선택됨" : "") + (m.n ? " 금리 회의" : ""))].filter(Boolean).join(", ").slice(0, 295);
 const turn = (ctx, a, by) => { ctx.state.pages = { ...(ctx.state.pages ?? {}), [a.f]: [(a.page + by + a.pages) % a.pages, a.day, a.k ?? ""] }; };

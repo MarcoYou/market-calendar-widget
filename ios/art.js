@@ -45,8 +45,8 @@ const todayStop = (c, x, y, tilt) => {
 };
 // the same train seen from the front and above, for where the line runs down: the long roof behind, the face toward us
 const hull = (c, d) => { c.beginPath(); c.moveTo(-5, -16 + d); c.lineTo(5, -16 + d); c.quadraticCurveTo(7.2, -16 + d, 7.3, -13.6 + d); c.lineTo(8, 9.4 + d); c.quadraticCurveTo(8, 12.9 + d, 4.6, 13 + d); c.lineTo(-4.6, 13 + d); c.quadraticCurveTo(-8, 12.9 + d, -8, 9.4 + d); c.lineTo(-7.3, -13.6 + d); c.quadraticCurveTo(-7.2, -16 + d, -5, -16 + d); c.closePath(); };
-const frontTrain = (c, x, y, turn = 0) => {
-  const night = !!T.net, [rim, top, low, edge, glass, shine, stripe] = TRAIN[night ? "night" : "day"], box = (x0, y0, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fill(); }; c.save(); c.translate(x, y); c.rotate(turn);
+const frontTrain = (c, x, y, turn = 0, k = 1) => {
+  const night = !!T.net, [rim, top, low, edge, glass, shine, stripe] = TRAIN[night ? "night" : "day"], box = (x0, y0, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fill(); }; c.save(); c.translate(x, y); c.rotate(turn); c.scale(k, k);
   c.save(); soften(c, 3.5, 1.8, night ? 0.55 : 0.36); c.fillStyle = edge; hull(c, 2); c.fill(); c.restore(); c.fillStyle = edge; hull(c, 1); c.fill(); c.fillStyle = night ? "#EADBC4" : "#3A2820"; hull(c, 0); c.fill();
   // the roof: a walkway with its vents; stripes along both sides
   c.save(); hull(c, 0); c.clip(); c.fillStyle = stripe; c.fillRect(-8, -16, 1.9, 17); c.fillRect(6.1, -16, 1.9, 17); [-13.4, -8.4, -3.4].forEach(t => box(-3.4, t, 6.8, 3.2, 1, night ? "#C6B598" : "#1A0F0A"));
@@ -57,7 +57,9 @@ const frontTrain = (c, x, y, turn = 0) => {
   [-5.2, 5.2].forEach(p => disc(c, p, 10.4, 1.35, "#FFC94D")); c.restore();
 };
 // on the day itself the train comes in just before the flag: from the side on a level line, from the front where the line runs down
-const pullIn = (c, d, x, y, at) => { if (d.now && !d.hit) at ? frontTrain(c, ...at) : todayStop(c, x - 17, y, 0); };
+const pullIn = (c, d, x, y, at) => { if (d.now && d.gone === undefined) at ? frontTrain(c, ...at) : todayStop(c, x - 17, y, 0); };
+// on the page of past results the train stands between what is out and what comes next: gone counts the results below the big stop
+const stand = (c, d, x, y, pitch, at) => { if (d.gone !== undefined) frontTrain(c, ...(d.gone ? [x, y + (d.gone - 0.5) * pitch, 0] : at), 0.85); };
 const MAKER = "created by 유건호";
 const LIGHT = { ground: GROUND, line: "#DE6A41", side: "#A2401F", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", deep: "#A6CCD1", chip: "#EFDFC6", chipInk: "#6A4F40", net: "" };
 const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", deep: "#275582", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C" };
@@ -75,8 +77,8 @@ function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [94, 34], [132
   word(c, d.n, 16, 106, 43, heroInk(d), "left", 93, 800); word(c, d.short, 17, 128, 15, d.key ? T.hot : T.ink, "left", 100); metaLine(c, d, 17, 147, 105, 12); }
 function medium(c, w, h, d) { if (d.wide) return wideBoard(c, d); bg(c, w, h, d); track(c, [[-14, 34], [168, 34], [186, 52], [186, 180]], T.line, 12, 14); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
   word(c, d.n, 16, 106, 46, heroInk(d), "left", 150, 800); word(c, d.name, 17, 128, 15, d.key ? T.hot : T.ink, "left", 152); const m = meta(d, 1), full = d.sub && m && wide(c, m, "600 12px system-ui") + 17 + wide(c, d.sub, "700 12px system-ui") > 154, at = 25 + wide(c, d.name, "700 15px system-ui"); if (full && at + 45 < 172) word(c, m, at, 128, 12, T.soft, "left", 172 - at, 600); metaLine(c, full ? { ...d, hit: true } : d, 17, 147, 150, 12, 1);
-  d.rows.slice(0, 3).forEach((r, i) => { const y = 64 + i * 32; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); flip(c, d, w - 40, 34, 68); }
-function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [278, 32], [314, 68], [314, 114], [298, 130], [50, 130], [34, 146], [34, 620]], T.line, 12, 12); today(c, d, 32, 30, 276, 13); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [300.5, 54.5, -0.79]); headline(c, d, 97); flip(c, d, 280, 108); stops(c, w, d, 34, pitch > 34 ? 163 : 161, pitch, n); }
+  d.rows.slice(0, 3).forEach((r, i) => { const y = 64 + i * 32; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); stand(c, d, 186, 64, 32, [177, 43, -0.79]); flip(c, d, w - 40, 34, 68); }
+function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [286, 32], [314, 60], [314, 102], [286, 130], [62, 130], [34, 158], [34, 620]], T.line, 12, 12); today(c, d, 32, 30, 282, 10); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [305.5, 51.5, -0.79]); headline(c, d, 97); flip(c, d, 270, 108); const y = pitch > 34 ? 167 : 165; stops(c, w, d, 34, y, pitch, n); stand(c, d, 34, y, pitch, [48, 144, 0.79]); }
 // the wide board of an iPad or a Mac, 742x358, laid into the frame of medium: the next stop over the water at the left, the line runs down between the two halves, the coming stops at its right
 const WIDE = 342 / 742, LIFT = 3.27;
 function wideBoard(c, d) {
@@ -84,10 +86,10 @@ function wideBoard(c, d) {
   c.save(); c.beginPath(); c.rect(-14, -14, x + 14, h + 28); c.clip(); river(c, 365, 206, 152, d, 28, 1.4); c.restore();
   track(c, [[-14, 34], [x - 24, 34], [x, 58], [x, h + 20]], T.line, 12, 12); today(c, d, 34, 30, 268); nextStop(c, 304, 34, d.cc, d.now); pullIn(c, d, 304, 34);
   word(c, d.n, 19, 116, 58, heroInk(d), "left", 212, 800); word(c, d.name, 21, 146, 19, d.key ? T.hot : T.ink, "left", 330); metaLine(c, d, 21, 168, 330, 13.5, 1); flip(c, d, 334, 98, 68);
-  stops(c, w, d, x, 68, 36.4, 8);
+  stops(c, w, d, x, 68, 36.4, 8); stand(c, d, x, 68, 36.4, [x - 12, 46, -0.79]);
 }
-function large(c, w, h, d) { bg(c, w, h, d); river(c, w, 280, 78, d); sheet(c, w, d, 4, 34); }
-function tall(c, w, h, d) { bg(c, w, h, d); river(c, w, 446, 108, d); sheet(c, w, d, 8, 37); }
+function large(c, w, h, d) { bg(c, w, h, d); river(c, w, 280, 78, d); sheet(c, w, d, 4, 33); }
+function tall(c, w, h, d) { bg(c, w, h, d); river(c, w, 446, 108, d); sheet(c, w, d, 8, 36.4); }
 
 const word = (c, s, x, y, size, color, align = "left", max = 300, weight = 700) => { c.font = `${weight} ${size}px system-ui`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = color; c.fillText(s, x, y, max); };
 const arrow = (c, x, y, dir = 1) => { c.strokeStyle = T.ink; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(x - 3 * dir, y - 6); c.lineTo(x + 3 * dir, y); c.lineTo(x - 3 * dir, y + 6); c.stroke(); };
@@ -159,7 +161,7 @@ function headline(c, d, y) { word(c, d.n, 16, y, 46, heroInk(d), "left", 112, 80
 
 function places(frame, d) {
   if (frame === "small") return d.rows.length ? [{ name: "next", x: 12, y: 40, w: 138, h: 110 }] : [];
-  const [x, y] = d.wide ? [[244, 312], 76] : frame === "medium" ? [[204, 287], 12] : [[186, 268], 86], water = d.wide ? [28, 365, 358] : [58, 342, frame === "tall" ? 554 : 358], cw = (water[1] - 12 - water[0]) / 6;
+  const [x, y] = d.wide ? [[244, 312], 76] : frame === "medium" ? [[204, 287], 12] : [[176, 258], 86], water = d.wide ? [28, 365, 358] : [58, 342, frame === "tall" ? 554 : 358], cw = (water[1] - 12 - water[0]) / 6;
   const at = [...(d.pg ? [{ name: "prev", x: x[0], y, w: 44, h: 44 }, { name: "next", x: x[1], y, w: 44, h: 44 }] : []), ...(d.wide || frame !== "medium" ? d.months.map((m, i) => ({ name: "pick", index: i, x: water[0] + cw * i, y: water[2] - (d.wide ? 58 : 53), w: cw, h: 45 })) : [])];
   return d.wide ? at.map(p => ({ ...p, x: p.x * WIDE, y: (p.y - LIFT) * WIDE, w: p.w * WIDE, h: p.h * WIDE })) : at;
 }

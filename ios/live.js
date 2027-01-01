@@ -72,7 +72,7 @@ const boardOf = ctx => {
   if (!e) { const none = k ? +k.slice(5) + "월 일정 없음" : ctx.state.got ? "남은 일정 없음" : "일정 준비 중"; return { night, ...water, sel: sel(k), n: "—", left: 0, span: "", cc: "", sub: "", name: none, short: none, when: "", kind: "", key: false, title: late || "시장 일정", rows: [], pg: null }; }
   const rows = rowsOf(v, f), part = past ? past.rows : f === "small" ? (v.list.length > 1 ? [v.list[(page + 1) % v.list.length]].map(n => ({ cc: n.cc, now: n.d <= v.today })) : []) : rows.slice(page * per, page * per + per);
   // 표시된 달: 누른 달, 아니면 지금 보고 있는 쪽의 달
-  return { night, ...heroOf(e, v), ...water, sel: sel(k || (page && !past ? part.find(r => r.m)?.m : "")), title: late || (f === "small" && page ? "이후 일정" : "다음 일정"), pg: f !== "small" && n > 1 ? (past ? ["지난"] : [page + 1, n - (v.past.length ? 1 : 0)]) : null, rows: part };
+  return { night, ...heroOf(e, v), ...water, sel: sel(k || (page && !past ? part.find(r => r.m)?.m : "")), title: late || (f === "small" && page ? "이후 일정" : "다음 일정"), pg: f !== "small" && n > 1 ? (past ? ["지난"] : [page + 1, n - (v.past.length ? 1 : 0)]) : null, rows: part, ...(past ? { gone: part.filter(r => r.hit).length } : {}) };
 };
 
 // 접속한 위젯 수를 세는 표시. 그날(한국 시각) 처음이면 day, 그 주 처음이면 week, 새로 설치했으면 new를 주소 끝에 붙인다. 누구인지 알 수 있는 값은 만들지도 보내지도 않는다
