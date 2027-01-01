@@ -66,7 +66,7 @@ const late = d => d.title === "갱신 지연";
 // the train runs along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the flag
 function today(c, d, y, x0, x1, bend = 0) {
   const far = Math.min(14, Math.max(1, d.left)), way = (x1 - x0 + bend * 1.414) * (1 - (far - 1) / 13), flat = Math.min(way, x1 - x0), dip = (way - flat) / 1.414, x = x0 + flat + dip, cy = y + dip, goes = d.left > 0;
-  if (goes) todayStop(c, x, cy, dip > 3);
+  if (goes) dip > 3 ? frontTrain(c, x, cy, -0.79) : todayStop(c, x, cy);
   if (late(d)) word(c, d.title, x0 - 13, y + 23, 12, T.date, "left", 60);
   else if (d.hit) word(c, d.label || "발표됨", x0 - 13, y + 23, 12, T.soft, "left", 80);
   else if (goes) word(c, "오늘", dip > 3 ? x - 13 : x - 12, dip > 3 ? cy + 13 : y + 23, 12, T.soft, dip > 3 ? "right" : "left", 40);
@@ -76,13 +76,13 @@ function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [94, 34], [132
 function medium(c, w, h, d) { if (d.wide) return wideBoard(c, d); bg(c, w, h, d); track(c, [[-14, 34], [168, 34], [186, 52], [186, 180]], T.line, 12, 14); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
   word(c, d.n, 16, 106, 46, heroInk(d), "left", 150, 800); word(c, d.name, 17, 128, 15, d.key ? T.hot : T.ink, "left", 152); const m = meta(d, 1), full = d.sub && m && wide(c, m, "600 12px system-ui") + 17 + wide(c, d.sub, "700 12px system-ui") > 154, at = 25 + wide(c, d.name, "700 15px system-ui"); if (full && at + 45 < 172) word(c, m, at, 128, 12, T.soft, "left", 172 - at, 600); metaLine(c, full ? { ...d, hit: true } : d, 17, 147, 150, 12, 1);
   d.rows.slice(0, 3).forEach((r, i) => { const y = 64 + i * 32; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); flip(c, d, w - 40, 34, 68); }
-function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [314, 32], [314, 130], [34, 130], [34, 620]], T.line, 12, 26); today(c, d, 32, 30, 280); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [313.6, 47.5]); headline(c, d, 97); flip(c, d, 280, 108); stops(c, w, d, 34, pitch > 34 ? 163 : 161, pitch, n); }
+function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [278, 32], [314, 68], [314, 114], [298, 130], [50, 130], [34, 146], [34, 620]], T.line, 12, 12); today(c, d, 32, 30, 276, 13); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [300.5, 54.5, -0.79]); headline(c, d, 97); flip(c, d, 280, 108); stops(c, w, d, 34, pitch > 34 ? 163 : 161, pitch, n); }
 // the wide board of an iPad or a Mac, 742x358, laid into the frame of medium: the next stop over the water at the left, the line runs down between the two halves, the coming stops at its right
 const WIDE = 342 / 742, LIFT = 3.27;
 function wideBoard(c, d) {
   const w = 742, h = 358, x = 371; c.scale(WIDE, WIDE); c.translate(0, -LIFT); bg(c, w, h, d);
   c.save(); c.beginPath(); c.rect(-14, -14, x + 14, h + 28); c.clip(); river(c, 365, 206, 152, d, 28, 1.4); c.restore();
-  track(c, [[-14, 34], [x, 34], [x, h + 20]], T.line, 12, 26); today(c, d, 34, 30, 268); nextStop(c, 304, 34, d.cc, d.now); pullIn(c, d, 304, 34);
+  track(c, [[-14, 34], [x - 24, 34], [x, 58], [x, h + 20]], T.line, 12, 12); today(c, d, 34, 30, 268); nextStop(c, 304, 34, d.cc, d.now); pullIn(c, d, 304, 34);
   word(c, d.n, 19, 116, 58, heroInk(d), "left", 212, 800); word(c, d.name, 21, 146, 19, d.key ? T.hot : T.ink, "left", 330); metaLine(c, d, 21, 168, 330, 13.5, 1); flip(c, d, 334, 98, 68);
   stops(c, w, d, x, 68, 36.4, 8);
 }

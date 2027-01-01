@@ -72,7 +72,7 @@ const MAKER = "created by 유건호";
 // today's stop walks along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the stop
 function today(c, d, y, x0, x1, bend = 0) {
   const far = Math.min(14, Math.max(1, d.left)), way = (x1 - x0 + bend * 1.414) * (1 - (far - 1) / 13), flat = Math.min(way, x1 - x0), dip = (way - flat) / 1.414, x = x0 + flat + dip, cy = y + dip, goes = d.left > 0;
-  if (goes) todayStop(c, x, cy, dip > 3);
+  if (goes) dip > 3 ? frontTrain(c, x, cy, -0.79) : todayStop(c, x, cy);
   if (d.late) word(c, d.late, 17, y + 24, 13, T.date, "left", 60);
   else if (d.hit) word(c, d.label || "발표됨", 17, y + 24, 13, T.soft, "left", 80);
   else if (goes) word(c, "오늘", dip > 3 ? x - 13 : Math.max(17, x - 13), dip > 3 ? cy + 13 : y + 24, 13, T.soft, dip > 3 ? "right" : "left", 40);
@@ -100,13 +100,13 @@ function wide(c, w, h, d) {
 // small's stop on top, then the line turns back and runs down the later ones
 function tall(c, w, h, d) {
   bg(c, w, h, d); const X = 136, Y = 190, n = d.rows.length, gap = n > 1 ? Math.min(44, (h - 26 - 222) / (n - 1)) : 0;
-  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y], [26, Y], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, [X - 11.5, 57.5, -0.79]); if (d.pages > 1) { knob(c, w - 27, 27, 1); count(c, d, w - 32, 205); }
+  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y - 14], [X - 14, Y], [40, Y], [26, Y + 14], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, [X - 11.5, 57.5, -0.79]); if (d.pages > 1) { knob(c, w - 27, 27, 1); count(c, d, w - 32, 205); }
   word(c, d.n, 16, 112, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, 134, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, 153, 108);
   d.rows.forEach((r, i) => { const y = 224 + i * gap; dotStop(c, 26, y, r.now); word(c, r.date, 41, y + 5, 13, T.date, "left", 35, 800); word(c, r.short, 79, y + 5, 14, r.key ? T.hot : T.ink, "left", w - 16 - 79); });
 }
 function large(c, w, h, d) {
   bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 98 - 161) / (n - 1)) : 0;
-  track(c, [[-44, 32], [312, 32], [312, 130], [34, 130], [34, h + 44]], T.line, 12, 26); today(c, d, 32, 28, 278); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, [311.6, 47]); flip(c, d, 278, 107, 70);
+  track(c, [[-44, 32], [276, 32], [312, 68], [312, 114], [296, 130], [50, 130], [34, 146], [34, h + 44]], T.line, 12, 12); today(c, d, 32, 28, 274, 13); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, [297.5, 53.5, -0.79]); flip(c, d, 278, 107, 70);
   word(c, d.n, 16, 97, 45, heroInk(d), "left", 108, 800); const l = lines(c, d.name, 16, 161); l.forEach((s, i) => word(c, s, 136, 97 - (l.length < 2 ? 17 : 29) + i * 18, 16, d.key ? T.hot : T.ink, "left", 147)); metaLine(c, d, 17, 117, 176, 1);
   d.rows.forEach((r, i) => { const y = 161 + i * gap, up = r.note || r.hit ? -6 : 0; dotStop(c, 34, y, r.now); chip(c, 59, y + up, r.cc); word(c, r.date, 75, y + 5 + up, 13.5, T.date, "left", 38, 800); word(c, wide_(c, r.name, "700 14px sans-serif") > 1.08 * (w - 64 - 118) ? r.name.replace(/ \([^)]*\)$/, "") : r.name, 118, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 64 - 118); if (r.note || r.hit) result(c, r, 117, y + 12, 165); word(c, r.dn, w - 17, y + 5, 13, T.soft, "right", 44, 600); });
 }
