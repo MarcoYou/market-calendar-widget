@@ -1,9 +1,11 @@
 // 마켓 캘린더: 다음 시장 일정과 남은 날(D-n)을 지하철 노선도로. 역은 그 나라 국기. 낮에는 종이, 밤에는 남색. 일정은 만든이의 일정 서버에서, 내가 더한 일정은 data.json에서 온다.
 const FEED = "https://dktiuqhhujhlxampipat.supabase.co/functions/v1/stockmarket-calendar";
 const DAY = 86400000, HOLD = DAY / 2, OLD = 4 * DAY;   // 나흘 넘게 새 목록을 받지 못하면 "갱신 지연"이라고 알린다
+// 큰 수는 한국식으로: "7.65 M"은 765만, "75K"는 7.5만, "1.2B"는 12억
+const han = t => t.replace(/(-?\d[\d,]*(?:\.\d+)?)\s?([KMBT])(?![A-Za-z가-힣])/g, (_, n, u) => { const v = parseFloat(n.replace(/,/g, "")) * { K: 1e3, M: 1e6, B: 1e9, T: 1e12 }[u], [by, tail] = Math.abs(v) >= 1e12 ? [1e12, "조"] : Math.abs(v) >= 1e8 ? [1e8, "억"] : Math.abs(v) >= 1e4 ? [1e4, "만"] : [1, ""]; return (v / by).toLocaleString("en-US", { maximumFractionDigits: 2 }) + tail; });
 // 목록에서 쓸 수 있는 줄만 고른다
 const eventsOf = d => (Array.isArray(d?.events) ? d.events : []).filter(e => e && typeof e.day === "string" && typeof e.name === "string").slice(0, 140)
-  .map(e => ({ day: e.day, when: typeof e.when === "string" ? e.when : "", name: e.name, short: typeof e.short === "string" && e.short ? e.short : e.name, cc: typeof e.cc === "string" ? e.cc : "", kind: typeof e.kind === "string" ? e.kind : "", key: e.key === true, exp: typeof e.exp === "string" ? e.exp : "" }));
+  .map(e => ({ day: e.day, when: typeof e.when === "string" ? e.when : "", name: e.name, short: typeof e.short === "string" && e.short ? e.short : e.name, cc: typeof e.cc === "string" ? e.cc : "", kind: typeof e.kind === "string" ? e.kind : "", key: e.key === true, exp: typeof e.exp === "string" ? han(e.exp) : "" }));
 // "1/26~27"의 끝 날. 날짜가 없는 "1월 중"은 시작일과 같다.
 const endOf = e => { const m = /~(?:(\d+)\/)?(\d+)$/.exec(e.when), s = partsOf(e.d); return m ? Math.max(e.d, dayAt(s.year + (m[1] && +m[1] < s.month ? 1 : 0), m[1] ? +m[1] : s.month, +m[2])) : e.d; };
 const view = ctx => {
@@ -33,7 +35,7 @@ const PER = { medium: 3, large: 4, extraLarge: 8, extraWide: 8 };
 // 국기가 나라를 말해 주니 이름 앞의 나라 글자는 뺀다. 잠금 화면은 국기가 없어 그대로 둔다.
 const LAND = { KR: /^(한국|한) /, US: /^(미국|미) /, JP: /^일본 /, GB: /^영국 /, CN: /^중국 / };
 const bare = (s, cc) => (LAND[cc] ? s.replace(LAND[cc], "") : s);
-const forecast = t => (!t ? "" : /^(인상|동결|인하) \d+%/.test(t) ? t : "예상 " + t);   // 확률은 가장 높은 쪽만: "인상 83%"
+const forecast = t => (!t ? "" : /^(인상|동결|인하) \d+%/.test(t) ? t : "예상 " + han(t));   // 확률은 가장 높은 쪽만: "인상 83%"
 // 숫자가 아니라 글로 나온 결과(의사록): 한 줄 요약. "추가 인상 우세·물가 상방 위험"에서 좁은 칸은 앞 구절만
 const gistOf = x => (x?.actual === "공개" ? x.label : ""), lead = t => t.split("·")[0];
 const said = x => gistOf(x) || (/(인상|동결|인하)$/.exec(x.label ?? "")?.[1] ?? "발표") + " " + x.actual;   // "발표 3.1%", 금리는 "동결 3.25%"
@@ -107,7 +109,7 @@ widget = {
     ctx.state.months = list(d?.months).filter(m => m && typeof m.month === "string" && typeof m.n === "number").slice(0, 12).map(m => { const more = own.filter(e => !had.has(id(e)) && e.day.startsWith(m.month)); return { month: m.month, n: m.n + rate(more), key: m.key === true || more.some(e => e.key) }; });
     const done = [...list(mine?.done), ...list(d?.done)].filter(x => x && typeof x.day === "string" && typeof x.name === "string" && typeof x.actual === "string" && x.actual);
     ctx.state.done = done.filter((x, i) => done.findIndex(y => id(y) === id(x)) === i).slice(0, 10)
-      .map(x => ({ day: x.day, out: str(x.out), when: "", name: x.name, short: str(x.short) || x.name, cc: str(x.cc), kind: str(x.kind), key: x.key === true, label: str(x.label), actual: x.actual, expected: str(x.expected), verdict: str(x.verdict) }));
+      .map(x => ({ day: x.day, out: str(x.out), when: "", name: x.name, short: str(x.short) || x.name, cc: str(x.cc), kind: str(x.kind), key: x.key === true, label: str(x.label), actual: han(x.actual), expected: han(str(x.expected)), verdict: str(x.verdict) }));
     ctx.state.got = true;
   },
   actions: {
