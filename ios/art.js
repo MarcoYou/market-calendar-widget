@@ -43,23 +43,30 @@ const todayStop = (c, x, y, tilt) => {
   c.fillStyle = fade(c, -5, -1.5, shine, glass); [-10.2, -4.6].forEach(p => { c.beginPath(); c.roundRect(p, -4.9, 4.4, 5, 1.1); c.fill(); });
   c.beginPath(); c.moveTo(1.2, -4.9); c.lineTo(5, -4.9); c.quadraticCurveTo(8.4, -4.2, 9.3, 0.1); c.lineTo(1.2, 0.1); c.closePath(); c.fill(); c.restore();
 };
-// the same train seen from the front and above, for where the line runs down: the long roof behind, the face toward us
-const hull = (c, d) => { c.beginPath(); c.moveTo(-5, -16 + d); c.lineTo(5, -16 + d); c.quadraticCurveTo(7.2, -16 + d, 7.3, -13.6 + d); c.lineTo(8, 9.4 + d); c.quadraticCurveTo(8, 12.9 + d, 4.6, 13 + d); c.lineTo(-4.6, 13 + d); c.quadraticCurveTo(-8, 12.9 + d, -8, 9.4 + d); c.lineTo(-7.3, -13.6 + d); c.quadraticCurveTo(-7.2, -16 + d, -5, -16 + d); c.closePath(); };
-const frontTrain = (c, x, y, turn = 0, k = 1) => {
-  const night = !!T.net, [rim, top, low, edge, glass, shine, stripe] = TRAIN[night ? "night" : "day"], box = (x0, y0, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fill(); }; c.save(); c.translate(x, y); c.rotate(turn); c.scale(k, k);
-  c.save(); soften(c, 3.5, 1.8, night ? 0.55 : 0.36); c.fillStyle = edge; hull(c, 2); c.fill(); c.restore(); c.fillStyle = edge; hull(c, 1); c.fill(); c.fillStyle = night ? "#EADBC4" : "#3A2820"; hull(c, 0); c.fill();
-  // the roof: a walkway with its vents; stripes along both sides
-  c.save(); hull(c, 0); c.clip(); c.fillStyle = stripe; c.fillRect(-8, -16, 1.9, 17); c.fillRect(6.1, -16, 1.9, 17); [-13.4, -8.4, -3.4].forEach(t => box(-3.4, t, 6.8, 3.2, 1, night ? "#C6B598" : "#1A0F0A"));
-  // the face: two windows with a post between them, the stripe, a lamp at each side
-  c.fillStyle = fade(c, 1, 13, night ? "#FFFFFF" : "#7A5C4C", night ? "#F5E9D8" : "#3A2820"); c.beginPath(); c.moveTo(-9, 1.6); c.quadraticCurveTo(0, 0, 9, 1.6); c.lineTo(9, 14); c.lineTo(-9, 14); c.closePath(); c.fill();
-  c.strokeStyle = rim; c.lineWidth = 1.3; hull(c, 0.2); c.stroke(); c.restore();
-  box(-6.1, 2.9, 5.6, 5, 1.2, fade(c, 2.9, 7.9, shine, glass)); box(0.5, 2.9, 5.6, 5, 1.2, fade(c, 2.9, 7.9, shine, glass)); box(-3, 9.5, 6, 1.9, 0.9, stripe);
-  [-5.2, 5.2].forEach(p => disc(c, p, 10.4, 1.35, "#FFC94D")); c.restore();
+// the same train from right above, for where the line runs down: a lead car with a long nose and the car behind it, each turned as the line turns
+const shell = (c, lead) => { c.beginPath(); if (lead) { c.moveTo(-5, -9); c.lineTo(5, -9); c.quadraticCurveTo(6.6, -9, 6.6, -7.2); c.lineTo(6.6, 1.5); c.bezierCurveTo(6.6, 7, 4, 11.4, 0, 11.4); c.bezierCurveTo(-4, 11.4, -6.6, 7, -6.6, 1.5); c.lineTo(-6.6, -7.2); c.quadraticCurveTo(-6.6, -9, -5, -9); } else c.roundRect(-6.6, -8.5, 13.2, 17, 2); c.closePath(); };
+const car = (c, x, y, turn, lead) => {
+  const night = !!T.net, [rim, top, low, edge, glass, shine, stripe] = TRAIN[night ? "night" : "day"], at = (dx, dy, f) => { c.save(); c.translate(x + dx, y + dy); c.rotate(turn); f(); c.restore(); };
+  c.save(); soften(c, 3.5, 1.8, night ? 0.55 : 0.36); at(0.8, 1.8, () => { c.fillStyle = edge; shell(c, lead); c.fill(); }); c.restore(); at(0.5, 1, () => { c.fillStyle = edge; shell(c, lead); c.fill(); });
+  at(0, 0, () => {
+    const g = c.createLinearGradient(-6.6, 0, 6.6, 0); g.addColorStop(0, low); g.addColorStop(0.5, night ? "#FFFFFF" : "#6B4E40"); g.addColorStop(1, low); c.fillStyle = g; shell(c, lead); c.fill();
+    // the line's color runs along both sides and meets at the nose
+    c.save(); shell(c, lead); c.clip(); c.strokeStyle = stripe; c.lineWidth = 4; shell(c, lead); c.stroke(); if (!lead) { c.fillStyle = g; c.fillRect(-4.6, -9, 9.2, 18); } else { c.fillStyle = g; c.fillRect(-4.6, -9.5, 9.2, 3); } c.strokeStyle = night ? rim : low; c.lineWidth = 1.5; shell(c, lead); c.stroke(); c.restore();
+    const box = (w, t, h, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(-w, t, 2 * w, h, 1); c.fill(); }, vent = night ? "#CDBB9E" : "#1C110C";
+    if (lead) { box(2.7, -6.4, 5, vent); c.fillStyle = glass; c.beginPath(); c.moveTo(-4, 2.6); c.quadraticCurveTo(0, 0.9, 4, 2.6); c.quadraticCurveTo(3.9, 5, 2.7, 6.7); c.quadraticCurveTo(0, 7.7, -2.7, 6.7); c.quadraticCurveTo(-3.9, 5, -4, 2.6); c.closePath(); c.fill(); }
+    else { box(2.7, -5.8, 4.6, vent); box(2.7, 1.2, 4.6, vent); }
+  });
 };
-// on the day itself the train comes in just before the flag: from the side on a level line, from the front where the line runs down
-const pullIn = (c, d, x, y, at) => { if (d.now && d.gone === undefined) at ? frontTrain(c, ...at) : todayStop(c, x - 17, y, 0); };
+// the cars stand on the line p at the distance s from its start, or from its end if s is below 0
+const topTrain = (c, p, s, n = 2) => {
+  if (s < 0) s += p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+  const on = q => { let i = 1, l = 0; for (; i < p.length; i++) { l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (q <= l || i === p.length - 1) break; q -= l; } const a = p[i - 1], b = p[i]; return [a[0] + ((b[0] - a[0]) * q) / l, a[1] + ((b[1] - a[1]) * q) / l]; };
+  for (let k = n - 1; k >= 0; k--) { const m = s - k * 20.3, a = on(m - 6), b = on(m + 6), dx = b[0] - a[0], dy = b[1] - a[1]; car(c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(-dx, dy), !k); if (k) { const j = on(m + 10); disc(c, j[0], j[1], 2.6, T.net ? "#8C7A60" : "#0B0604"); } }
+};
+// on the day itself the train comes in just before the flag: from the side on a level line, from above where the line runs down
+const pullIn = (c, d, x, y, at) => { if (d.now && d.gone === undefined) at ? topTrain(c, [...at, [x, y]], -28.5) : todayStop(c, x - 17, y, 0); };
 // on the page of past results the train stands between what is out and what comes next: gone counts the results below the big stop
-const stand = (c, d, x, y, pitch, at) => { if (d.gone !== undefined) frontTrain(c, ...(d.gone ? [x, y + (d.gone - 0.5) * pitch, 0] : at), 0.85); };
+const stand = (c, d, x, y, pitch, at) => { if (d.gone !== undefined) car(c, ...(d.gone ? [x, y + (d.gone - 0.5) * pitch - 1, 0] : at), true); };
 const MAKER = "created by 유건호";
 const LIGHT = { ground: GROUND, line: "#DE6A41", side: "#A2401F", ring: "#2A1B15", hole: "#FFFFFF", ink: "#2A1B15", soft: "#806656", date: "#BD4A25", hot: "#C24A22", river: "#BBD9DC", crest: "#8FBFC6", onRiver: "#2F5560", deep: "#A6CCD1", chip: "#EFDFC6", chipInk: "#6A4F40", net: "" };
 const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF6E9", hole: "#101B33", ink: "#FFF6E9", soft: "#A3B0D0", date: "#FFA680", hot: "#FF9468", river: "#1D4068", crest: "#3B6FA3", onRiver: "#C9DBF0", deep: "#275582", chip: "#26375F", chipInk: "#CBD6EE", net: "#1C2A4C" };
@@ -68,17 +75,17 @@ const late = d => d.title === "갱신 지연";
 // the train runs along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the flag
 function today(c, d, y, x0, x1, bend = 0) {
   const far = Math.min(14, Math.max(1, d.left)), way = (x1 - x0 + bend * 1.414) * (1 - (far - 1) / 13), flat = Math.min(way, x1 - x0), dip = (way - flat) / 1.414, x = x0 + flat + dip, cy = y + dip, goes = d.left > 0;
-  if (goes) dip > 3 ? frontTrain(c, x, cy, -0.79) : todayStop(c, x, cy);
+  if (goes) dip > 3 ? topTrain(c, [[x0 - 60, y], [x1 + 2, y], [x1 + 62, y + 60]], x1 + 60 - x0 + dip * 1.414) : todayStop(c, x, cy);
   if (late(d)) word(c, d.title, x0 - 13, y + 23, 12, T.date, "left", 60);
   else if (d.hit) word(c, d.label || "발표됨", x0 - 13, y + 23, 12, T.soft, "left", 80);
   else if (goes) word(c, "오늘", dip > 3 ? x - 13 : x - 12, dip > 3 ? cy + 13 : y + 23, 12, T.soft, dip > 3 ? "right" : "left", 40);
 }
-function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [94, 34], [132, 72], [132, 180]], T.line, 12); today(c, d, 34, 30, 92, 20); nextStop(c, 132, 84, d.cc, d.now); pullIn(c, d, 132, 84, [121, 58, -0.79]); if (d.rows.length) dotStop(c, 132, 132, d.rows[0].now);
+function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [94, 34], [132, 72], [132, 180]], T.line, 12); today(c, d, 34, 30, 92, 20); nextStop(c, 132, 84, d.cc, d.now); pullIn(c, d, 132, 84, [[0, 34], [94, 34], [132, 72]]); if (d.rows.length) dotStop(c, 132, 132, d.rows[0].now);
   word(c, d.n, 16, 106, 43, heroInk(d), "left", 93, 800); word(c, d.short, 17, 128, 15, d.key ? T.hot : T.ink, "left", 100); metaLine(c, d, 17, 147, 105, 12); }
 function medium(c, w, h, d) { if (d.wide) return wideBoard(c, d); bg(c, w, h, d); track(c, [[-14, 34], [168, 34], [186, 52], [186, 180]], T.line, 12, 14); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
   word(c, d.n, 16, 106, 46, heroInk(d), "left", 150, 800); word(c, d.name, 17, 128, 15, d.key ? T.hot : T.ink, "left", 152); const m = meta(d, 1), full = d.sub && m && wide(c, m, "600 12px system-ui") + 17 + wide(c, d.sub, "700 12px system-ui") > 154, at = 25 + wide(c, d.name, "700 15px system-ui"); if (full && at + 45 < 172) word(c, m, at, 128, 12, T.soft, "left", 172 - at, 600); metaLine(c, full ? { ...d, hit: true } : d, 17, 147, 150, 12, 1);
   d.rows.slice(0, 3).forEach((r, i) => { const y = 64 + i * 32; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); stand(c, d, 186, 64, 32, [177, 43, -0.79]); flip(c, d, w - 40, 34, 68); }
-function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [286, 32], [314, 60], [314, 102], [286, 130], [62, 130], [34, 158], [34, 620]], T.line, 12, 12); today(c, d, 32, 30, 282, 10); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [305.5, 51.5, -0.79]); headline(c, d, 97); flip(c, d, 270, 108); const y = pitch > 34 ? 167 : 165; stops(c, w, d, 34, y, pitch, n); stand(c, d, 34, y, pitch, [48, 144, 0.79]); }
+function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [294, 32], [314, 52], [314, 110], [294, 130], [54, 130], [34, 150], [34, 620]], T.line, 12, 12); today(c, d, 32, 30, 284); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [[0, 32], [294, 32], [313, 52]]); headline(c, d, 97); flip(c, d, 270, 108); const y = pitch > 34 ? 167 : 165; stops(c, w, d, 34, y, pitch, n); stand(c, d, 34, y, pitch, [44, 140, 0.79]); }
 // the wide board of an iPad or a Mac, 742x358, laid into the frame of medium: the next stop over the water at the left, the line runs down between the two halves, the coming stops at its right
 const WIDE = 342 / 742, LIFT = 3.27;
 function wideBoard(c, d) {
