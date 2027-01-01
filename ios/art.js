@@ -57,6 +57,8 @@ const car = (c, x, y, turn, lead) => {
     else { box(2.7, -5.8, 4.6, vent); box(2.7, 1.2, 4.6, vent); }
   });
 };
+// the quarter turn of the line from level to down: it leaves the level line at (x, y)
+const curve = (x, y, r) => Array.from({ length: 13 }, (_, i) => [x + r * Math.sin((i * Math.PI) / 24), y + r * (1 - Math.cos((i * Math.PI) / 24))]);
 // the cars stand on the line p at the distance s from its start, or from its end if s is below 0
 const topTrain = (c, p, s, n = 2) => {
   if (s < 0) s += p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
@@ -73,27 +75,27 @@ const NIGHT = { ground: "#101B33", line: "#F07A4F", side: "#A9482A", ring: "#FFF
 let T = LIGHT;
 const late = d => d.title === "갱신 지연";
 // the train runs along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the flag
-function today(c, d, y, x0, x1, bend = 0) {
+function today(c, d, y, x0, x1, bend = 0, R = 1) {
   const far = Math.min(14, Math.max(1, d.left)), way = (x1 - x0 + bend * 1.414) * (1 - (far - 1) / 13), flat = Math.min(way, x1 - x0), dip = (way - flat) / 1.414, x = x0 + flat + dip, cy = y + dip, goes = d.left > 0;
-  if (goes) dip > 3 ? topTrain(c, [[x0 - 60, y], [x1 + 2, y], [x1 + 62, y + 60]], x1 + 60 - x0 + dip * 1.414) : todayStop(c, x, cy);
+  if (goes) dip > 3 ? topTrain(c, [[x0 - 60, y], ...curve(x1 + 2, y, R), [x1 + 2 + R, y + R + 40]], x1 + 60 - x0 + dip * 1.414) : todayStop(c, x, cy);
   if (late(d)) word(c, d.title, x0 - 13, y + 23, 12, T.date, "left", 60);
   else if (d.hit) word(c, d.label || "발표됨", x0 - 13, y + 23, 12, T.soft, "left", 80);
-  else if (goes) word(c, "오늘", dip > 3 ? x - 13 : x - 12, dip > 3 ? cy + 13 : y + 23, 12, T.soft, dip > 3 ? "right" : "left", 40);
+  else if (goes) word(c, "오늘", dip > 3 ? x1 - 11 + R * Math.sin((dip * 1.414) / R) : x - 12, dip > 3 ? y + 15 + R * (1 - Math.cos((dip * 1.414) / R)) : y + 23, 12, T.soft, dip > 3 ? "right" : "left", 40);
 }
-function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [94, 34], [132, 72], [132, 180]], T.line, 12); today(c, d, 34, 30, 92, 20); nextStop(c, 132, 84, d.cc, d.now); pullIn(c, d, 132, 84, [[0, 34], [94, 34], [132, 72]]); if (d.rows.length) dotStop(c, 132, 132, d.rows[0].now);
+function small(c, w, h, d) { bg(c, w, h, d); track(c, [[-14, 34], [132, 34], [132, 180]], T.line, 12, 40); today(c, d, 34, 30, 90, 19, 40); nextStop(c, 132, 84, d.cc, d.now); pullIn(c, d, 132, 84, [[0, 34], ...curve(92, 34, 40)]); if (d.rows.length) dotStop(c, 132, 132, d.rows[0].now);
   word(c, d.n, 16, 106, 43, heroInk(d), "left", 93, 800); word(c, d.short, 17, 128, 15, d.key ? T.hot : T.ink, "left", 100); metaLine(c, d, 17, 147, 105, 12); }
-function medium(c, w, h, d) { if (d.wide) return wideBoard(c, d); bg(c, w, h, d); track(c, [[-14, 34], [168, 34], [186, 52], [186, 180]], T.line, 12, 14); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
+function medium(c, w, h, d) { if (d.wide) return wideBoard(c, d); bg(c, w, h, d); track(c, [[-14, 34], [186, 34], [186, 180]], T.line, 12, 22); today(c, d, 34, 30, 88); nextStop(c, 118, 34, d.cc, d.now); pullIn(c, d, 118, 34);
   word(c, d.n, 16, 106, 46, heroInk(d), "left", 150, 800); word(c, d.name, 17, 128, 15, d.key ? T.hot : T.ink, "left", 152); const m = meta(d, 1), full = d.sub && m && wide(c, m, "600 12px system-ui") + 17 + wide(c, d.sub, "700 12px system-ui") > 154, at = 25 + wide(c, d.name, "700 15px system-ui"); if (full && at + 45 < 172) word(c, m, at, 128, 12, T.soft, "left", 172 - at, 600); metaLine(c, full ? { ...d, hit: true } : d, 17, 147, 150, 12, 1);
-  d.rows.slice(0, 3).forEach((r, i) => { const y = 64 + i * 32; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); stand(c, d, 186, 64, 32, [177, 43, -0.79]); flip(c, d, w - 40, 34, 68); }
-function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [294, 32], [314, 52], [314, 110], [294, 130], [54, 130], [34, 150], [34, 620]], T.line, 12, 12); today(c, d, 32, 30, 284); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [[0, 32], [294, 32], [313, 52]]); headline(c, d, 97); flip(c, d, 270, 108); const y = pitch > 34 ? 167 : 165; stops(c, w, d, 34, y, pitch, n); stand(c, d, 34, y, pitch, [44, 140, 0.79]); }
+  d.rows.slice(0, 3).forEach((r, i) => { const y = 64 + i * 32; dotStop(c, 186, y, r.now); const up = r.note || r.hit ? -4 : 0; chip(c, 207, y + up, 11.6, r.cc); word(c, r.date, 218, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 259, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", 67); if (r.note || r.hit) result(c, r, 259, y + 12.5, 71, [218, 198]); }); stand(c, d, 186, 64, 32, [179.6, 40.4, -0.79]); flip(c, d, w - 40, 34, 68); }
+function sheet(c, w, d, n, pitch) { track(c, [[-14, 32], [314, 32], [314, 130], [34, 130], [34, 620]], T.line, 12, 26); today(c, d, 32, 30, 280); nextStop(c, 312, 80, d.cc, d.now); pullIn(c, d, 312, 80, [[0, 32], ...curve(288, 32, 26)]); headline(c, d, 97); flip(c, d, 270, 108); const y = pitch > 34 ? 167 : 165; stops(c, w, d, 34, y, pitch, n); stand(c, d, 34, y, pitch, [41.6, 137.6, 0.79]); }
 // the wide board of an iPad or a Mac, 742x358, laid into the frame of medium: the next stop over the water at the left, the line runs down between the two halves, the coming stops at its right
 const WIDE = 342 / 742, LIFT = 3.27;
 function wideBoard(c, d) {
   const w = 742, h = 358, x = 371; c.scale(WIDE, WIDE); c.translate(0, -LIFT); bg(c, w, h, d);
   c.save(); c.beginPath(); c.rect(-14, -14, x + 14, h + 28); c.clip(); river(c, 365, 206, 152, d, 28, 1.4); c.restore();
-  track(c, [[-14, 34], [x - 24, 34], [x, 58], [x, h + 20]], T.line, 12, 12); today(c, d, 34, 30, 268); nextStop(c, 304, 34, d.cc, d.now); pullIn(c, d, 304, 34);
+  track(c, [[-14, 34], [x, 34], [x, h + 20]], T.line, 12, 26); today(c, d, 34, 30, 268); nextStop(c, 304, 34, d.cc, d.now); pullIn(c, d, 304, 34);
   word(c, d.n, 19, 116, 58, heroInk(d), "left", 212, 800); word(c, d.name, 21, 146, 19, d.key ? T.hot : T.ink, "left", 330); metaLine(c, d, 21, 168, 330, 13.5, 1); flip(c, d, 334, 98, 68);
-  stops(c, w, d, x, 68, 36.4, 8); stand(c, d, x, 68, 36.4, [x - 12, 46, -0.79]);
+  stops(c, w, d, x, 68, 36.4, 8); stand(c, d, x, 68, 36.4, [x - 7.6, 41.6, -0.79]);
 }
 function large(c, w, h, d) { bg(c, w, h, d); river(c, w, 280, 78, d); sheet(c, w, d, 4, 33); }
 function tall(c, w, h, d) { bg(c, w, h, d); river(c, w, 446, 108, d); sheet(c, w, d, 8, 36.4); }

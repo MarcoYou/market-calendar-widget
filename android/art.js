@@ -65,6 +65,8 @@ const car = (c, x, y, turn, lead) => {
     else { box(2.7, -5.8, 4.6, vent); box(2.7, 1.2, 4.6, vent); }
   });
 };
+// the quarter turn of the line from level to down: it leaves the level line at (x, y)
+const curve = (x, y, r) => Array.from({ length: 13 }, (_, i) => [x + r * Math.sin((i * Math.PI) / 24), y + r * (1 - Math.cos((i * Math.PI) / 24))]);
 // the cars stand on the line p at the distance s from its start, or from its end if s is below 0
 const topTrain = (c, p, s, n = 2) => {
   if (s < 0) s += p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
@@ -79,12 +81,12 @@ const stand = (c, d, x, y, pitch, at) => { if (d.gone !== undefined) car(c, ...(
 const chip = (c, x, y, code) => { const s = letters(code); if (!s) return; const w = s.length > 1 ? 30 : 20; c.fillStyle = T.tag; c.beginPath(); c.roundRect(x - w / 2, y - 9, w, 18, 5); c.fill(); word(c, s, x, y + 4.7, 13, T.tagInk, "center", w - 3, 800); };
 const MAKER = "created by 유건호";
 // today's stop walks along the line to the next event: 14 days or more away it stands at the start, 1 day away beside the stop
-function today(c, d, y, x0, x1, bend = 0) {
+function today(c, d, y, x0, x1, bend = 0, R = 1) {
   const far = Math.min(14, Math.max(1, d.left)), way = (x1 - x0 + bend * 1.414) * (1 - (far - 1) / 13), flat = Math.min(way, x1 - x0), dip = (way - flat) / 1.414, x = x0 + flat + dip, cy = y + dip, goes = d.left > 0;
-  if (goes) dip > 3 ? topTrain(c, [[x0 - 60, y], [x1 + 2, y], [x1 + 62, y + 60]], x1 + 60 - x0 + dip * 1.414) : todayStop(c, x, cy);
+  if (goes) dip > 3 ? topTrain(c, [[x0 - 60, y], ...curve(x1 + 2, y, R), [x1 + 2 + R, y + R + 40]], x1 + 60 - x0 + dip * 1.414) : todayStop(c, x, cy);
   if (d.late) word(c, d.late, 17, y + 24, 13, T.date, "left", 60);
   else if (d.hit) word(c, d.label || "발표됨", 17, y + 24, 13, T.soft, "left", 80);
-  else if (goes) word(c, "오늘", dip > 3 ? x - 13 : Math.max(17, x - 13), dip > 3 ? cy + 13 : y + 24, 13, T.soft, dip > 3 ? "right" : "left", 40);
+  else if (goes) word(c, "오늘", dip > 3 ? x1 - 11 + R * Math.sin((dip * 1.414) / R) : Math.max(17, x - 13), dip > 3 ? y + 15 + R * (1 - Math.cos((dip * 1.414) / R)) : y + 24, 13, T.soft, dip > 3 ? "right" : "left", 40);
 }
 const heroInk = d => (d.key || d.hit || d.dday ? T.hot : T.ink);
 const wide_ = (c, t, f) => { c.font = f; return c.measureText(t).width; };
@@ -97,30 +99,30 @@ const result = (c, r, x, y, max) => { const v = r.hit ? Math.min(max, wide_(c, r
 
 function small(c, w, h, d) {
   bg(c, w, h, d); const low = h - 162, X = 136, cy = 78 + low * 0.4;
-  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, h + 44]], T.line, 12); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, cy + 6, d.cc, d.dday); pullIn(c, d, X, cy + 6, [[0, 34], [X - 38, 34], [X, 72]]); if (d.pages > 1) { dotStop(c, X, h - 28, false); knob(c, w - 27, 27, 1); }
+  track(c, [[-44, 34], [X, 34], [X, h + 44]], T.line, 12, 44); today(c, d, 34, 26, X - 46, 18, 44); nextStop(c, X, cy + 6, d.cc, d.dday); pullIn(c, d, X, cy + 6, [[0, 34], ...curve(X - 44, 34, 44)]); if (d.pages > 1) { dotStop(c, X, h - 28, false); knob(c, w - 27, 27, 1); }
   word(c, d.n, 16, h - 55, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, h - 16, 110);
 }
 function wide(c, w, h, d) {
   bg(c, w, h, d); const X = 171, last = d.rows[2], roomy = (h - 102) / 2 > 34, foot = roomy && (last?.note || last?.hit) ? 34 : 24, gap = Math.min(40, (h - 68 - foot) / 2), y0 = h - foot - 2 * gap;
-  track(c, [[-44, 34], [X - 18, 34], [X, 52], [X, h + 44]], T.line, 12, 14); today(c, d, 34, 28, 79); nextStop(c, 110, 34, d.cc, d.dday); pullIn(c, d, 110, 34); flip(c, d, w - 34, 34, 70);
+  track(c, [[-44, 34], [X, 34], [X, h + 44]], T.line, 12, 22); today(c, d, 34, 28, 79); nextStop(c, 110, 34, d.cc, d.dday); pullIn(c, d, 110, 34); flip(c, d, w - 34, 34, 70);
   word(c, d.n, 16, h - 56, 44, heroInk(d), "left", 145, 800); word(c, d.name, 17, h - 34, 15, d.key ? T.hot : T.ink, "left", 145); metaLine(c, d, 17, h - 15, 145, 1);
   d.rows.slice(0, 3).forEach((r, i) => { const y = y0 + i * gap, more = roomy && (r.hit || r.note), nw = wide_(c, r.short, "700 13px sans-serif"), val = !more && r.hit ? r.value.replace(/^발표 /, "").replace("공개", "") : "", up = more ? -8 : 0; dotStop(c, X, y, r.now); chip(c, 195.5, y + up, r.cc); word(c, r.date, 210, y + 5 + up, 13, T.date, "left", 36, 800); word(c, r.short, 248, y + 5 + up, wide_(c, r.short, "700 14px sans-serif") > w - 264 ? 13 : 14, r.key ? T.hot : T.ink, "left", w - 264); if (more) result(c, r, 187, y + 9.5, w - 16 - 187); if (val) word(c, val, 248 + Math.min(nw, 48) + 4, y + 5, 12.5, T.hot, "left", w - 10 - 252 - Math.min(nw, 48), 800); });
-  stand(c, d, X, y0, gap, [X - 9, 43, -0.79]);
+  stand(c, d, X, y0, gap, [X - 6.4, 40.4, -0.79]);
 }
 // small's stop on top, then the line turns back and runs down the later ones
 function tall(c, w, h, d) {
   bg(c, w, h, d); const X = 136, Y = 190, n = d.rows.length, gap = n > 1 ? Math.min(44, (h - 26 - 222) / (n - 1)) : 0;
-  track(c, [[-44, 34], [X - 38, 34], [X, 72], [X, Y - 24], [X - 24, Y], [50, Y], [26, Y + 24], [26, h + 44]], T.line, 12, 16); today(c, d, 34, 26, X - 40, 18); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, [[0, 34], [X - 38, 34], [X, 72]]); if (d.pages > 1) { knob(c, w - 27, 27, 1); count(c, d, w - 32, 205); }
+  track(c, [[-44, 34], [X, 34], [X, 110]], T.line, 12, 44); track(c, [[X, 100], [X, Y], [26, Y], [26, h + 44]], T.line, 12, 26); today(c, d, 34, 26, X - 46, 18, 44); nextStop(c, X, 86, d.cc, d.dday); pullIn(c, d, X, 86, [[0, 34], ...curve(X - 44, 34, 44)]); if (d.pages > 1) { knob(c, w - 27, 27, 1); count(c, d, w - 32, 205); }
   word(c, d.n, 16, 112, 42, heroInk(d), "left", 98, 800); word(c, d.short, 17, 134, 15, d.key ? T.hot : T.ink, "left", 104); metaLine(c, d, 17, 153, 108);
   d.rows.forEach((r, i) => { const y = 224 + i * gap; dotStop(c, 26, y, r.now); word(c, r.date, 41, y + 5, 13, T.date, "left", 35, 800); word(c, r.short, 79, y + 5, 14, r.key ? T.hot : T.ink, "left", w - 16 - 79); });
-  stand(c, d, 26, 224, gap, [38, 202, 0.79]);
+  stand(c, d, 26, 224, gap, [33.6, 197.6, 0.79]);
 }
 function large(c, w, h, d) {
   bg(c, w, h, d); river(c, w, h - 78, 78, d); const n = d.rows.length, gap = n > 1 ? Math.min(42, (h - 98 - 166) / (n - 1)) : 0;
-  track(c, [[-44, 32], [294, 32], [312, 50], [312, 112], [294, 130], [52, 130], [34, 148], [34, h + 44]], T.line, 12, 12); today(c, d, 32, 28, 284); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, [[0, 32], [294, 32], [311, 50]]); flip(c, d, 270, 107, 70);
+  track(c, [[-44, 32], [312, 32], [312, 130], [34, 130], [34, h + 44]], T.line, 12, 26); today(c, d, 32, 28, 278); nextStop(c, 310, 80, d.cc, d.dday); pullIn(c, d, 310, 80, [[0, 32], ...curve(286, 32, 26)]); flip(c, d, 270, 107, 70);
   word(c, d.n, 16, 97, 45, heroInk(d), "left", 108, 800); const l = lines(c, d.name, 16, 161); l.forEach((s, i) => word(c, s, 136, 97 - (l.length < 2 ? 17 : 29) + i * 18, 16, d.key ? T.hot : T.ink, "left", 147)); metaLine(c, d, 17, 117, 176, 1);
   d.rows.forEach((r, i) => { const y = 166 + i * gap, up = r.note || r.hit ? -6 : 0; dotStop(c, 34, y, r.now); chip(c, 59, y + up, r.cc); word(c, r.date, 75, y + 5 + up, 13.5, T.date, "left", 38, 800); word(c, wide_(c, r.name, "700 14px sans-serif") > 1.08 * (w - 64 - 118) ? r.name.replace(/ \([^)]*\)$/, "") : r.name, 118, y + 5 + up, 14, r.key ? T.hot : T.ink, "left", w - 64 - 118); if (r.note || r.hit) result(c, r, 117, y + 12, 165); word(c, r.dn, w - 17, y + 5, 13, T.soft, "right", 44, 600); });
-  stand(c, d, 34, 166, gap, [43, 139, 0.79]);
+  stand(c, d, 34, 166, gap, [41.6, 137.6, 0.79]);
 }
 function flat(c, w, h, d) {
   bg(c, w, h, d); track(c, [[-44, 22], [w / 2, 22], [w + 44, 22]], T.line, 10); nextStop(c, 150, 24, d.cc, d.dday); pullIn(c, d, 150, 23); if (d.left > 0) { const x = 26 + 88 * (1 - (Math.min(14, Math.max(1, d.left)) - 1) / 13); todayStop(c, x, 22); }
